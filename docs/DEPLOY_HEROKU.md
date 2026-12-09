@@ -31,6 +31,10 @@
 5. **DB 연결 실패**: 서버 시작 시 마이그레이션이 실패해도 로그만 남기고 정적 앱은 계속 제공한다. 동기화 API만 500을 반환하고 앱은 기기 저장으로 계속 동작.
 6. **dist 미커밋**: `.gitignore`에 dist가 있다. 빌드는 Heroku 빌드 단계에서만.
 
+### 로컬에서 Heroku 빌드 순서 재현
+
+`npm run heroku:check` (scripts/heroku-build-check.sh): HEAD를 새로 clone → `npm ci` → `npm run heroku-postbuild` → `npm prune --omit=dev` → `PORT`로 `node server.js` → `/healthz`, `/api/health`, `/` 확인. Heroku에는 접속하지 않는다.
+
 ## 다이노 선택 메모 (배포 시 공식 요금표 재확인)
 
 | 다이노 | 참고 가격 | 특징 |

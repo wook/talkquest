@@ -18,7 +18,9 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "content:review": "UPDATE_CONTENT_REVIEW=1 vitest run tests/content-review.test.ts"
+    "content:review": "UPDATE_CONTENT_REVIEW=1 vitest run tests/content-review.test.ts",
+    "verify": "npm run lint && npm run typecheck && npm test && npm run build",
+    "heroku:check": "bash scripts/heroku-build-check.sh"
   },
   "dependencies": {
     "dexie": "^4.4.7",
