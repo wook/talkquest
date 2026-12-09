@@ -51,6 +51,7 @@
 - `BrowserSpeechProvider`(SpeechRecognition/webkit 접두사), `TextPracticeProvider`, 테스트용 `MockSpeechProvider`(항상 inputMode=demo). 프로덕션에서 mock은 `window.__SQ_MOCK_SPEECH__`가 주입된 경우만(테스트 전용).
 - TTS 종료 → 사용자 탭 → STT. 녹음 재생(MediaRecorder)은 표현 도구 단계에만 있고 STT와 동시에 쓰지 않는다.
 - 음성 상태 머신은 토큰으로 늦은 결과를 버린다(`src/domain/speech-machine.ts`).
+- **iOS 27 Safari/WebKit 우회 (WebKit bug 321436, 2026-12-09)**: iOS 27에서는 앱 로드 후 첫 SpeechRecognition 세션만 결과가 오고 두 번째부터 마이크가 아무것도 돌려주지 않는다. `src/services/speech/platform.ts`의 순수 함수 `needsIos27RecognitionWorkaround`(iPhone/iPad WebKit, iPadOS 데스크톱 UA+터치 포함, UA의 `OS 27_` 또는 `Version/27`)가 참일 때만 `BrowserSpeechProvider`가 ① 매 말하기 시작 전에 무음(volume 0) TTS를 재생하고 onend 뒤(onend가 없으면 1.5초 뒤) 인식을 시작, ② `continuous=false`, ③ `stop()`/`abort()`를 호출하지 않는다(취소·최대 시간 초과는 결과만 버리고 인식은 onend로 자연 종료, 다음 세션은 이전 인식 종료를 최대 4초 기다림). 다른 모든 브라우저는 기존 동작 그대로. 테스트: `tests/speech-ios27.test.ts`. 실기기 확인은 DEVICE_CHECKLIST #15. WebKit에서 버그가 고쳐지면 판정 함수 범위를 좁히거나 제거한다.
 
 ## 6. 서버 동기화 (Heroku Postgres)
 

@@ -89,3 +89,35 @@ export async function speak(text: string, opts: { rate?: number; muted?: boolean
 export function cancelSpeech(): void {
   synth()?.cancel();
 }
+
+/**
+ * iOS 27 WebKit bug 321436 workaround: speak a near-silent utterance before each recognition
+ * session. Resolves after the utterance ends, or after `timeoutMs` if onend never fires.
+ * Never rejects; resolves immediately when speechSynthesis is missing.
+ */
+export function primeSpeechSynthesis(timeoutMs = 1500): Promise<'ended' | 'error' | 'timeout' | 'unavailable'> {
+  const s = synth();
+  const Utterance = typeof window !== 'undefined' ? (window as unknown as { SpeechSynthesisUtterance?: typeof SpeechSynthesisUtterance }).SpeechSynthesisUtterance : undefined;
+  if (!s || !Utterance) return Promise.resolve('unavailable');
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (r: 'ended' | 'error' | 'timeout') => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(guard);
+      resolve(r);
+    };
+    const guard = setTimeout(() => finish('timeout'), timeoutMs);
+    try {
+      const u = new Utterance('.');
+      u.lang = 'en-US';
+      u.volume = 0;
+      u.rate = 2;
+      u.onend = () => finish('ended');
+      u.onerror = () => finish('error');
+      s.speak(u);
+    } catch {
+      finish('error');
+    }
+  });
+}
