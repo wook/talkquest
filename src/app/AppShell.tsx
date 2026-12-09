@@ -13,7 +13,10 @@ export function AppShell() {
   const inMission = loc.pathname.startsWith('/mission') || loc.pathname.startsWith('/review');
   return (
     <div className="shell">
-      <a className="skip" href="#main">본문으로 건너뛰기</a>
+      {/* a button, not href="#main": with hash routing an in-page anchor would change the route */}
+      <button type="button" className="skip" onClick={() => document.getElementById('main')?.focus()}>
+        본문으로 건너뛰기
+      </button>
       <header className="topbar">
         <NavLink to="/" className="brand" aria-label="SpeakQuest 홈">
           SpeakQuest <span className="small muted">영어회화 마을</span>

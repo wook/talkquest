@@ -1,7 +1,7 @@
 /** Register the service worker in production; announce a waiting version via an event. */
 export function registerSW(): void {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
-  window.addEventListener('load', () => {
+  const go = () => {
     navigator.serviceWorker
       .register('/sw.js')
       .then((reg) => {
@@ -18,5 +18,7 @@ export function registerSW(): void {
         setInterval(() => void reg.update().catch(() => {}), 60 * 60 * 1000);
       })
       .catch(() => {});
-  });
+  };
+  if (document.readyState === 'complete') go();
+  else window.addEventListener('load', go, { once: true });
 }

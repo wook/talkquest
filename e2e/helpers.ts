@@ -27,7 +27,9 @@ export async function noStt(page: Page) {
 }
 
 export async function answer(page: Page, text: string) {
-  await page.getByLabel('영어로 입력').fill(text);
+  const input = page.getByLabel('영어로 입력');
+  if (!(await input.isVisible().catch(() => false))) await page.getByRole('button', { name: '⌨️ 텍스트' }).click();
+  await input.fill(text);
   await page.getByRole('button', { name: '제출' }).click();
 }
 
@@ -64,7 +66,8 @@ export async function playMissionByText(page: Page, opts: { skipRehearsal?: bool
       continue;
     }
     const input = page.getByLabel('영어로 입력');
-    if ((await input.count()) > 0) {
+    const textMode = page.getByRole('button', { name: '⌨️ 텍스트' });
+    if ((await input.count()) > 0 || (await textMode.count()) > 0) {
       const hint = await btn(/예문 보기/);
       if (hint) await hint.click();
       const model = (await page.locator('.model p.en').first().textContent())!.trim();
@@ -75,4 +78,48 @@ export async function playMissionByText(page: Page, opts: { skipRehearsal?: bool
     await page.waitForTimeout(100);
   }
   throw new Error(`mission did not finish: ${page.url()}`);
+}
+
+/** Fake browser SpeechRecognition driven by window.__recScript (state-transition testing only). */
+export async function fakeStt(page: Page) {
+  await page.addInitScript(() => {
+    const w = window as unknown as Record<string, unknown> & { __recScript: { transcript?: string; error?: string; delay?: number }[]; __recStarts: number };
+    w.__recScript = [];
+    w.__recStarts = 0;
+    class FakeRec {
+      lang = '';
+      continuous = false;
+      interimResults = false;
+      maxAlternatives = 1;
+      onresult: ((e: unknown) => void) | null = null;
+      onerror: ((e: unknown) => void) | null = null;
+      onend: (() => void) | null = null;
+      start() {
+        w.__recStarts += 1;
+        const cfg = w.__recScript.shift() ?? { error: 'no-speech' };
+        setTimeout(() => {
+          if (cfg.error) this.onerror?.({ error: cfg.error });
+          else this.onresult?.({ results: [[{ transcript: cfg.transcript }]] });
+          this.onend?.();
+        }, cfg.delay ?? 10);
+      }
+      abort() {
+        this.onerror?.({ error: 'aborted' });
+      }
+      stop() {}
+    }
+    w.webkitSpeechRecognition = FakeRec;
+    w.SpeechRecognition = FakeRec; // newer Chromium also exposes the unprefixed API
+  });
+}
+
+export async function toM01Checkpoint(page: Page) {
+  await page.goto('/#/mission/M01');
+  await page.getByRole('button', { name: '시작하기' }).click();
+  await page.getByRole('button', { name: '대화하러 가기' }).click();
+  await typeTurn(page, 'Hello.');
+  await page.getByRole('button', { name: '다음 대화' }).click();
+  await typeTurn(page, "I'm Min.");
+  await page.getByRole('button', { name: '다음으로' }).click();
+  await page.getByRole('button', { name: '도전하기' }).click();
 }

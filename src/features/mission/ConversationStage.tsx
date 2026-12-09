@@ -92,6 +92,12 @@ function TurnView({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
+  // no English voice on this device -> subtitle practice (recorded as subtitle use, no listening evidence)
+  useEffect(() => {
+    if (voice.ttsAvailable === false && !sessionRef.current.turns[key]?.subtitleUsed && !ts.resolved) void showHelp('subtitle');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [voice.ttsAvailable, key]);
+
   const showHelp = async (help: 'hint' | 'subtitle') => {
     const now = new Date().toISOString();
     onSession(markHelp(sessionRef.current, key, help, now));
