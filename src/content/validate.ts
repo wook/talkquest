@@ -102,6 +102,12 @@ export function validateCurriculum(c: Curriculum): ContentIssues {
         errors.push(`${v.id}: taskValues.npc ${v.taskValues.npc} != npcId ${v.npcId}`);
       }
     }
+    // assessment must not just replay a learning variant: condition combination has to differ
+    const key = (v: (typeof m.variants)[number]) => JSON.stringify(Object.entries(v.taskValues).sort());
+    const learnKeys = new Set(m.variants.filter((v) => v.pool === 'learning').map(key));
+    for (const v of m.variants.filter((x) => x.pool === 'checkpoint')) {
+      if (learnKeys.has(key(v))) errors.push(`${v.id}: checkpoint repeats a learning variant's exact conditions`);
+    }
     if (pools.learning < 1 || pools.checkpoint < 1) errors.push(`${m.id}: needs at least one learning and one checkpoint variant`);
   }
 

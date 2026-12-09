@@ -98,7 +98,7 @@ export function ResultsPage() {
             <p className="notice good">🏅 실전 스탬프! 모든 목표를 첫 응답에서 도움 없이 음성으로 확인했어요. (앱 미션 안의 음성 응답 확인이에요)</p>
           ) : (
             <p className="notice">
-              다음 지역은 열렸어요. 실전 스탬프는 모든 목표를 첫 응답에서 도움 없이 음성으로 말했을 때 받아요.
+              {next ? '다음 지역은 열렸어요.' : '관문을 마쳤어요.'} 실전 스탬프는 모든 목표를 첫 응답에서 도움 없이 음성으로 말했을 때 받아요.
               {res.unmeasuredTurns ? ` 측정 미완료 ${res.unmeasuredTurns}건은 실패로 세지 않아요.` : ''}
             </p>
           )

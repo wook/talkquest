@@ -18,7 +18,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "content:review": "node scripts/content-review.mjs"
+    "content:review": "UPDATE_CONTENT_REVIEW=1 vitest run tests/content-review.test.ts"
   },
   "dependencies": {
     "dexie": "^4.4.7",

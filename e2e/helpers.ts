@@ -36,3 +36,43 @@ export async function typeTurn(page: Page, text: string) {
   await answer(page, text);
   await page.getByText('✓ 확인했어요').waitFor();
 }
+
+/**
+ * Generic mission driver (text mode). Reads the model answer from the page (opening the example
+ * on checkpoint turns, which is recorded as help) and types it. Returns when the results page shows.
+ */
+export async function playMissionByText(page: Page, opts: { skipRehearsal?: boolean } = {}) {
+  for (let step = 0; step < 80; step++) {
+    if (/#\/results\//.test(page.url())) return;
+    const btn = async (name: string | RegExp) => {
+      const b = page.getByRole('button', { name });
+      return (await b.count()) > 0 && (await b.first().isVisible()) ? b.first() : null;
+    };
+    const order: (string | RegExp)[] = ['복습 건너뛰고 오늘의 사건으로', '시작하기', '대화하러 가기', '도전하기', '다음 대화', '다음으로', '결과 보기'];
+    if (opts.skipRehearsal) order.unshift('연습 건너뛰고 관문 도전');
+    let clicked = false;
+    for (const name of order) {
+      const b = await btn(name);
+      if (b) {
+        await b.click();
+        clicked = true;
+        break;
+      }
+    }
+    if (clicked) {
+      await page.waitForTimeout(50);
+      continue;
+    }
+    const input = page.getByLabel('영어로 입력');
+    if ((await input.count()) > 0) {
+      const hint = await btn(/예문 보기/);
+      if (hint) await hint.click();
+      const model = (await page.locator('.model p.en').first().textContent())!.trim();
+      await answer(page, model);
+      await page.getByText('✓ 확인했어요').waitFor();
+      continue;
+    }
+    await page.waitForTimeout(100);
+  }
+  throw new Error(`mission did not finish: ${page.url()}`);
+}
