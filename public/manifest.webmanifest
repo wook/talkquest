@@ -1,0 +1,11 @@
+{
+  "name": "SpeakQuest 영어회화 마을",
+  "short_name": "SpeakQuest",
+  "lang": "ko-KR",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fbf4e6",
+  "theme_color": "#fbf4e6",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
