@@ -32,9 +32,9 @@ self.addEventListener('activate', (event) => {
 `;
 
 /**
- * @param {{ staticRoot: string, service: any, repo: any, enabled?: boolean, rate?: { windowMs: number, max: number } }} opts
+ * @param {{ staticRoot: string, service: any, repo: any, enabled?: boolean, rate?: { windowMs: number, max: number }, admin?: any, adminToken?: string }} opts
  */
-export function createApp({ staticRoot, service, repo, enabled = true, rate = { windowMs: 60_000, max: 300 } }) {
+export function createApp({ staticRoot, service, repo, enabled = true, rate = { windowMs: 60_000, max: 300 }, admin = null, adminToken = undefined }) {
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1); // Heroku router sets X-Forwarded-For / -Proto
@@ -61,7 +61,7 @@ export function createApp({ staticRoot, service, repo, enabled = true, rate = { 
     res.set('Cache-Control', 'no-store').json({ ok: true, game: 'bureung-license', enabled, store: repo.label, db });
   });
 
-  app.use('/api/license/v1', licenseRouter({ service, enabled, rate }));
+  app.use('/api/license/v1', licenseRouter({ service, enabled, rate, admin, repo, adminToken }));
   app.use('/api', (_req, res) => res.status(404).json({ error: 'not_found' }));
 
   app.get('/', (_req, res) => res.redirect(302, `${BASE_PATH}/`));

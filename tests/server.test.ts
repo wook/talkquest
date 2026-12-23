@@ -307,7 +307,7 @@ for (const kind of ['memory', 'pglite'] as const) {
 
     it('content report and admin gate', async () => {
       expect((await call('POST', '/api/license/v1/content-reports', { itemKind: 'scenario', itemId: 'sig-green-clear', reason: 'wrong_picture' }, token)).status).toBe(201);
-      expect((await call('POST', '/api/license/v1/admin/content-packs', {}, token)).status).toBe(403);
+      expect((await call('POST', '/api/license/v1/admin/content-packs', {}, token)).status).toBe(404); // ADMIN_TOKEN unset → admin does not exist
     });
   });
 }

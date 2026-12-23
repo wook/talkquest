@@ -43,3 +43,11 @@
 - 모바일 세로 우선, 버튼 44px 이상, 문제·조건·해설은 DOM 텍스트(캔버스 아님), PC 숫자키·Enter, 움직임 줄이기(점멸 애니메이션·이동 생략), 큰 글자, 색 외에 글자·화살표(신호 조건 목록, 화살표 등화) 제공.
 - 2.5D: 세로로 살짝 눌린 탑다운 + 건물 앞면. 둥근 차체와 헤드라이트 눈. 신호·표지·노면은 벡터로 직접 그림(생성 이미지 없음).
 - 차고: '확인 중/익숙함' 개념 수로 색 해금(속도·경적 보상 없음).
+
+## 관리자 화면 (§16) — 2026-12-23
+- **켜는 조건**: 환경 변수 `ADMIN_TOKEN`(16자 이상). 없거나 짧으면 `/api/license/v1/admin/*` 는 모두 JSON 404(존재를 드러내지 않음). 이번 작업에서 Heroku 설정은 바꾸지 않았다 → 운영에서는 **꺼져 있다**. 켜려면 사용자가 `heroku config:set ADMIN_TOKEN=<긴 무작위 문자열> -a talkquest-c7eb0d4f858a`.
+- **인증**: `Authorization: Bearer <ADMIN_TOKEN>`, SHA-256 다이제스트를 `timingSafeEqual` 로 비교. 화면(`/games/license/admin`)은 토큰을 그 탭의 sessionStorage 에만 둔다. 관리자 개인 계정·권한 단계는 없다(토큰 1개 = 관리자 1명). 감사 기록의 actor 는 `admin`.
+- **흐름**: 초안 등록(JSON, 장면·이론 카드) → 자동 검사(공용 `validatePack` + 규칙 엔진 + 공개 장면은 revision 증가 필수) → 미리보기(규칙 엔진 첫 행동, 조건 글, 도로 그림, 정답) → '샘플 재생·출제 검사 완료' 표시 → 내용·권리 검토(사실 상태·이용 조건·확인자·확인일·조항·근거·출처 표시를 각각 독립 필드로) → 공개 후보 선택 → ContentPack 새 버전 공개 → 철회(이유 필수). 상태는 `license_content_drafts`, 공개본은 `license_content_packs`, 기록은 `license_admin_audit`.
+- **공개 반영**: 새 팩을 공용 검사기로 다시 검사한 뒤 메모리의 콘텐츠를 교체한다(웹 프로세스 1개 전제). 서버 시작 시 철회되지 않은 최신 공개본을 DB 에서 읽는다. 버전이 바뀌면 진행 중 세션은 `content_version_changed`(409)로 새 세션을 시작한다. 과거 시도·평가 기록은 item revision 과 contentVersion 을 그대로 가진다.
+- **'전문가 검수 완료(reviewed)'** 는 관리자 검토에서 확인자 이름·확인일을 적을 때만 들어간다. 업로드 JSON 이나 도구가 스스로 `reviewed` 를 붙이면 자동 검사가 막는다.
+- **신고 처리**: `license_content_reports` 에 `status/handler/fixed_revision/resolution_note/updated_at` 열을 추가(ALTER … ADD COLUMN IF NOT EXISTS, 기존 행 보존).

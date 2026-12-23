@@ -8,8 +8,16 @@ import { isUsable, validateBank, OFFICIAL_BANK_LABEL, extraConceptTags } from '.
 
 const ROOT = new URL('../../../content/license/', import.meta.url).pathname;
 
-export function loadContent({ root = ROOT, basePath = '/games/license/' } = {}) {
-  const pack = JSON.parse(readFileSync(join(root, 'packs', 'dev-example-v1.json'), 'utf8'));
+/** The ContentPack shipped in the repo (used when no admin-published pack exists in the database). */
+export function readFilePack(root = ROOT) {
+  return JSON.parse(readFileSync(join(root, 'packs', 'dev-example-v1.json'), 'utf8'));
+}
+
+/**
+ * @param {{ root?: string, basePath?: string, pack?: any }} [opts] pack: a published ContentPack (admin §16) replacing the file pack
+ */
+export function loadContent({ root = ROOT, basePath = '/games/license/', pack: given } = {}) {
+  const pack = given ?? readFilePack(root);
   const v = validatePack(pack);
   if (v.errors.length) throw new Error(`content pack invalid: ${v.errors.slice(0, 5).join('; ')}`);
   const scenarios = pack.scenarios.filter((s) => s.status === 'published');
@@ -64,6 +72,7 @@ export function loadContent({ root = ROOT, basePath = '/games/license/' } = {}) 
 
   const conceptById = new Map(pack.concepts.map((c) => [c.id, c]));
   return {
+    source: given ? 'published' : 'file',
     pack,
     version: pack.version,
     stats: v.stats,

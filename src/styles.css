@@ -155,3 +155,12 @@ main { padding-top: 10px; }
 .card-list { list-style: none; padding: 0; margin: 0; }
 .card-list li { margin: 8px 0; }
 .points li { margin: 6px 0; }
+.input { display: block; width: 100%; min-height: 44px; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; font: inherit; background: #fff; margin: 4px 0 8px; }
+.input.mono, code { font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; }
+.admin-table { width: 100%; border-collapse: collapse; background: #fff; margin: 8px 0; }
+.admin-table th, .admin-table td { border-bottom: 1px solid var(--line); padding: 6px; text-align: left; vertical-align: top; }
+.admin-table tr.clickable { cursor: pointer; }
+.form-grid { display: grid; gap: 6px; }
+.form-grid select { min-height: 44px; font: inherit; display: block; width: 100%; }
+.warn-list { color: var(--ng); }
+.legal ul { padding-left: 18px; }

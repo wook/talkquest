@@ -170,7 +170,14 @@ export interface Scenario {
   answers: AnswerKey[];
   outcome: { correct: string; unsafe: string };
   sourceRefs: string[];
-  review: { factualStatus: 'draft_needs_legal_review' | 'ai_first_check_needs_expert' | 'reviewed'; rightsStatus: 'own_content'; label: '개발용 예시' };
+  review: {
+    factualStatus: 'draft_needs_legal_review' | 'ai_first_check_needs_expert' | 'reviewed';
+    rightsStatus: 'own_content';
+    label: '개발용 예시';
+    /** 사람 확인자 (관리자 화면의 내용 검토에서만 기록) */
+    reviewer?: string;
+    reviewedAt?: string;
+  };
   /** 법령 대조 기록 (AI 1차 대조 · 사람 전문가 검수 아님) */
   legalReview?: LegalReview;
   status: 'published' | 'withdrawn';

@@ -65,7 +65,7 @@ export function validatePack(pack: ContentPack): PackValidation {
           if (!s.sourceRefs.includes(r.sourceId)) errors.push(`${at}: legal ref ${r.sourceId} missing from sourceRefs`);
         }
       }
-      if (s.review.factualStatus === 'reviewed') errors.push(`${at}: 'reviewed' needs a human expert record, not set by tooling`);
+      if (s.review.factualStatus === 'reviewed' && !(s.review.reviewer && s.review.reviewedAt)) errors.push(`${at}: 'reviewed' needs a human expert record (reviewer + reviewedAt), not set by tooling`);
     } else if (!s.withdrawnReason) errors.push(`${at}: withdrawn without a reason`);
 
     const evaluation = evaluateRules(s.roadState);

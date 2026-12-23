@@ -1,11 +1,21 @@
 import express from 'express';
 import { HttpError } from './service.js';
 import { rateLimit } from '../../rate-limit.js';
+import { adminRouter, adminEnabled } from './admin.js';
 
 /** /api/license/v1 router. Registered before any SPA fallback; unknown paths answer JSON 404. */
-export function licenseRouter({ service, enabled = true, rate }) {
+export function licenseRouter({ service, enabled = true, rate, admin = null, repo = null, adminToken = undefined }) {
   const r = express.Router();
   r.use(rateLimit(rate));
+  // 관리자 (§16): ADMIN_TOKEN 이 없으면 존재 자체를 드러내지 않는 404. 있으면 토큰 검사 뒤 관리 API.
+  if (admin && adminEnabled(adminToken)) {
+    r.use('/admin', (_req, res, next) => {
+      res.setHeader('Cache-Control', 'no-store');
+      next();
+    });
+    r.use('/admin', adminRouter({ admin, repo, token: adminToken }));
+  }
+  else r.use('/admin', (_req, res) => res.status(404).json({ error: 'not_found' }));
   r.use(express.json({ limit: '64kb', strict: true }));
   r.use((_req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
@@ -65,8 +75,6 @@ export function licenseRouter({ service, enabled = true, rate }) {
     res.status(201);
     return service.report(l, req.body);
   }));
-  // Admin content publishing is not built yet (guide §16, TASKS stage 4): no admin identity exists here.
-  r.all('/admin/{*rest}', (_req, res) => res.status(403).json({ error: 'admin_not_available' }));
 
   r.use((_req, res) => res.status(404).json({ error: 'not_found' }));
   r.use((err, _req, res, _next) => {

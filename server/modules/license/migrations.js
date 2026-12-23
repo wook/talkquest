@@ -92,6 +92,50 @@ export const MIGRATIONS = [
        )`,
     ],
   ],
+  [
+    '003_license_admin',
+    [
+      `CREATE TABLE IF NOT EXISTS license_content_drafts (
+         id uuid PRIMARY KEY,
+         kind text NOT NULL,
+         item_id text NOT NULL,
+         revision integer NOT NULL,
+         payload jsonb NOT NULL,
+         checks jsonb NOT NULL,
+         review jsonb NOT NULL DEFAULT '{}'::jsonb,
+         preview_at timestamptz,
+         status text NOT NULL DEFAULT 'draft',
+         published_version text,
+         created_at timestamptz NOT NULL DEFAULT now(),
+         updated_at timestamptz NOT NULL DEFAULT now()
+       )`,
+      `CREATE INDEX IF NOT EXISTS license_content_drafts_status ON license_content_drafts (status, created_at)`,
+      `CREATE TABLE IF NOT EXISTS license_content_packs (
+         version text PRIMARY KEY,
+         pack jsonb NOT NULL,
+         base_version text,
+         draft_ids jsonb NOT NULL DEFAULT '[]'::jsonb,
+         published_at timestamptz NOT NULL DEFAULT now(),
+         published_by text NOT NULL,
+         withdrawn_at timestamptz,
+         withdrawn_reason text
+       )`,
+      `CREATE TABLE IF NOT EXISTS license_admin_audit (
+         id uuid PRIMARY KEY,
+         at timestamptz NOT NULL DEFAULT now(),
+         actor text NOT NULL,
+         action text NOT NULL,
+         target text,
+         detail jsonb NOT NULL DEFAULT '{}'::jsonb
+       )`,
+      `CREATE INDEX IF NOT EXISTS license_admin_audit_at ON license_admin_audit (at)`,
+      `ALTER TABLE license_content_reports ADD COLUMN IF NOT EXISTS status text NOT NULL DEFAULT 'open'`,
+      `ALTER TABLE license_content_reports ADD COLUMN IF NOT EXISTS handler text`,
+      `ALTER TABLE license_content_reports ADD COLUMN IF NOT EXISTS fixed_revision integer`,
+      `ALTER TABLE license_content_reports ADD COLUMN IF NOT EXISTS resolution_note text`,
+      `ALTER TABLE license_content_reports ADD COLUMN IF NOT EXISTS updated_at timestamptz`,
+    ],
+  ],
 ];
 
 /** @param {{ query: (sql: string, params?: unknown[]) => Promise<{ rows: any[] }> }} db */

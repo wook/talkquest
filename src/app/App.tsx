@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { createBrowserRouter, RouterProvider, Link, Outlet, useRouteError } from 'react-router';
 import { useSettings } from './settings.ts';
 import { HomePage } from '../pages/HomePage.tsx';
@@ -9,6 +10,8 @@ import { SettingsPage } from '../pages/SettingsPage.tsx';
 import { AboutPage } from '../pages/AboutPage.tsx';
 import { StartPage } from '../pages/StartPage.tsx';
 import { CardsPage } from '../pages/CardsPage.tsx';
+
+const AdminPage = lazy(() => import('../pages/AdminPage.tsx'));
 
 /** Router basename = Vite base without the trailing slash (guide §11). */
 export const BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -67,6 +70,14 @@ const router = createBrowserRouter(
         { path: 'garage', element: <GaragePage /> },
         { path: 'settings', element: <SettingsPage /> },
         { path: 'about', element: <AboutPage /> },
+        {
+          path: 'admin',
+          element: (
+            <Suspense fallback={<p className="muted">불러오는 중…</p>}>
+              <AdminPage />
+            </Suspense>
+          ),
+        },
         { path: '*', element: <ErrorPage /> },
       ],
     },

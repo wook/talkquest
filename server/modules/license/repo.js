@@ -106,6 +106,60 @@ export class MemoryRepo {
   async listSessions(learnerId) {
     return [...this.sessions.values()].filter((s) => s.learnerId === learnerId).map(clone);
   }
+  /* ---- admin (§16) ---- */
+  async createDraft(d) {
+    this.drafts ??= new Map();
+    this.drafts.set(d.id, clone({ ...d, createdAt: Date.now(), updatedAt: Date.now() }));
+    return clone(this.drafts.get(d.id));
+  }
+  async listDrafts() {
+    return [...(this.drafts?.values() ?? [])].sort((a, b) => b.createdAt - a.createdAt).map(clone);
+  }
+  async getDraft(id) {
+    return clone(this.drafts?.get(id) ?? null);
+  }
+  async updateDraft(id, patch) {
+    const d = this.drafts?.get(id);
+    if (!d) return null;
+    Object.assign(d, clone(patch), { updatedAt: Date.now() });
+    return clone(d);
+  }
+  async insertPackVersion(v) {
+    this.packs ??= new Map();
+    if (this.packs.has(v.version)) return false;
+    this.packs.set(v.version, clone({ ...v, publishedAt: Date.now(), withdrawnAt: null, withdrawnReason: null }));
+    return true;
+  }
+  async listPackVersions() {
+    return [...(this.packs?.values() ?? [])].sort((a, b) => b.publishedAt - a.publishedAt).map(({ pack, ...rest }) => clone({ ...rest, scenarioCount: pack.scenarios.length }));
+  }
+  async latestPublishedPack() {
+    const live = [...(this.packs?.values() ?? [])].filter((p) => !p.withdrawnAt).sort((a, b) => b.publishedAt - a.publishedAt)[0];
+    return live ? clone(live) : null;
+  }
+  async withdrawPack(version, reason) {
+    const p = this.packs?.get(version);
+    if (!p || p.withdrawnAt) return false;
+    p.withdrawnAt = Date.now();
+    p.withdrawnReason = reason;
+    return true;
+  }
+  async listReports() {
+    return [...this.reports].sort((a, b) => b.createdAt - a.createdAt).map((r) => clone({ status: 'open', ...r }));
+  }
+  async updateReport(id, patch) {
+    const r = this.reports.find((x) => x.id === id);
+    if (!r) return null;
+    Object.assign(r, clone(patch), { updatedAt: Date.now() });
+    return clone({ status: 'open', ...r });
+  }
+  async insertAudit(a) {
+    this.audit ??= [];
+    this.audit.push(clone({ ...a, at: Date.now() }));
+  }
+  async listAudit(limit = 100) {
+    return [...(this.audit ?? [])].reverse().slice(0, limit).map(clone);
+  }
   async getDiagnosis(learnerId) {
     return clone(this.diagnoses.get(learnerId) ?? null);
   }
@@ -282,6 +336,92 @@ export class PgRepo {
   async listSessions(learnerId) {
     const r = await this.db.query(`SELECT * FROM license_sessions WHERE learner_id = $1 ORDER BY created_at ASC LIMIT 2000`, [learnerId]);
     return r.rows.map((row) => this.#session(row));
+  }
+  /* ---- admin (§16) ---- */
+  #draft(row) {
+    return {
+      id: row.id,
+      kind: row.kind,
+      itemId: row.item_id,
+      revision: row.revision,
+      payload: row.payload,
+      checks: row.checks,
+      review: row.review,
+      previewAt: ms(row.preview_at),
+      status: row.status,
+      publishedVersion: row.published_version,
+      createdAt: ms(row.created_at),
+      updatedAt: ms(row.updated_at),
+    };
+  }
+  async createDraft(d) {
+    const r = await this.db.query(
+      `INSERT INTO license_content_drafts (id, kind, item_id, revision, payload, checks, review, status) VALUES ($1,$2,$3,$4,$5::jsonb,$6::jsonb,$7::jsonb,$8) RETURNING *`,
+      [d.id, d.kind, d.itemId, d.revision, JSON.stringify(d.payload), JSON.stringify(d.checks), JSON.stringify(d.review ?? {}), d.status],
+    );
+    return this.#draft(r.rows[0]);
+  }
+  async listDrafts() {
+    const r = await this.db.query(`SELECT * FROM license_content_drafts ORDER BY created_at DESC LIMIT 500`);
+    return r.rows.map((row) => this.#draft(row));
+  }
+  async getDraft(id) {
+    const r = await this.db.query(`SELECT * FROM license_content_drafts WHERE id = $1`, [id]);
+    return r.rows[0] ? this.#draft(r.rows[0]) : null;
+  }
+  async updateDraft(id, patch) {
+    const r = await this.db.query(
+      `UPDATE license_content_drafts SET
+         review = COALESCE($2::jsonb, review),
+         preview_at = CASE WHEN $3::bigint IS NULL THEN preview_at ELSE to_timestamp($3::bigint / 1000.0) END,
+         status = COALESCE($4, status),
+         published_version = COALESCE($5, published_version),
+         updated_at = now()
+       WHERE id = $1 RETURNING *`,
+      [id, patch.review ? JSON.stringify(patch.review) : null, patch.previewAt ?? null, patch.status ?? null, patch.publishedVersion ?? null],
+    );
+    return r.rows[0] ? this.#draft(r.rows[0]) : null;
+  }
+  async insertPackVersion(v) {
+    const r = await this.db.query(
+      `INSERT INTO license_content_packs (version, pack, base_version, draft_ids, published_by) VALUES ($1,$2::jsonb,$3,$4::jsonb,$5) ON CONFLICT (version) DO NOTHING RETURNING version`,
+      [v.version, JSON.stringify(v.pack), v.baseVersion ?? null, JSON.stringify(v.draftIds ?? []), v.publishedBy],
+    );
+    return r.rows.length > 0;
+  }
+  async listPackVersions() {
+    const r = await this.db.query(
+      `SELECT version, base_version, draft_ids, published_at, published_by, withdrawn_at, withdrawn_reason, jsonb_array_length(pack->'scenarios') AS scenario_count FROM license_content_packs ORDER BY published_at DESC LIMIT 100`,
+    );
+    return r.rows.map((row) => ({ version: row.version, baseVersion: row.base_version, draftIds: row.draft_ids, publishedAt: ms(row.published_at), publishedBy: row.published_by, withdrawnAt: ms(row.withdrawn_at), withdrawnReason: row.withdrawn_reason, scenarioCount: row.scenario_count }));
+  }
+  async latestPublishedPack() {
+    const r = await this.db.query(`SELECT * FROM license_content_packs WHERE withdrawn_at IS NULL ORDER BY published_at DESC LIMIT 1`);
+    const row = r.rows[0];
+    return row ? { version: row.version, pack: row.pack, publishedAt: ms(row.published_at) } : null;
+  }
+  async withdrawPack(version, reason) {
+    const r = await this.db.query(`UPDATE license_content_packs SET withdrawn_at = now(), withdrawn_reason = $2 WHERE version = $1 AND withdrawn_at IS NULL RETURNING version`, [version, reason]);
+    return r.rows.length > 0;
+  }
+  async listReports() {
+    const r = await this.db.query(`SELECT * FROM license_content_reports ORDER BY created_at DESC LIMIT 500`);
+    return r.rows.map((row) => ({ id: row.id, learnerId: row.learner_id, itemKind: row.item_kind, itemId: row.item_id, itemRevision: row.item_revision, reason: row.reason, note: row.note, status: row.status ?? 'open', handler: row.handler, fixedRevision: row.fixed_revision, resolutionNote: row.resolution_note, createdAt: ms(row.created_at), updatedAt: ms(row.updated_at) }));
+  }
+  async updateReport(id, patch) {
+    const r = await this.db.query(
+      `UPDATE license_content_reports SET status = COALESCE($2, status), handler = COALESCE($3, handler), fixed_revision = COALESCE($4, fixed_revision), resolution_note = COALESCE($5, resolution_note), updated_at = now() WHERE id = $1 RETURNING id`,
+      [id, patch.status ?? null, patch.handler ?? null, patch.fixedRevision ?? null, patch.resolutionNote ?? null],
+    );
+    if (!r.rows.length) return null;
+    return (await this.listReports()).find((x) => x.id === id) ?? null;
+  }
+  async insertAudit(a) {
+    await this.db.query(`INSERT INTO license_admin_audit (id, actor, action, target, detail) VALUES ($1,$2,$3,$4,$5::jsonb)`, [a.id, a.actor, a.action, a.target ?? null, JSON.stringify(a.detail ?? {})]);
+  }
+  async listAudit(limit = 100) {
+    const r = await this.db.query(`SELECT * FROM license_admin_audit ORDER BY at DESC LIMIT $1`, [Math.min(500, limit)]);
+    return r.rows.map((row) => ({ id: row.id, at: ms(row.at), actor: row.actor, action: row.action, target: row.target, detail: row.detail }));
   }
   async getDiagnosis(learnerId) {
     const r = await this.db.query(`SELECT * FROM license_diagnoses WHERE learner_id = $1`, [learnerId]);
