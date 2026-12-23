@@ -11,7 +11,7 @@
 | 옛 서비스 워커 정리 | `/sw.js`는 SpeakQuest 캐시(`speakquest-*`)만 지우고 스스로 해제한 뒤 열린 탭을 새로고침하는 워커를 준다. | 기존 방문자가 캐시된 옛 화면에 갇히지 않게. 새 게임은 사이트 전체 서비스 워커를 등록하지 않는다(§11). PWA 오프라인은 미구현. |
 | 라우팅 순서 | `/healthz`, `/api/health` → `/api/license/v1/*`(JSON 404) → `/api/*` JSON 404 → `/`·`/sw.js` → `/games/license/*` 정적+SPA 폴백 → 그 외 text 404 | §11 통합 순서. 확장자가 있는 파일 404는 HTML이 아니다. |
 | Vite base = 라우터 basename | `base: '/games/license/'`, `basename: '/games/license'` | §11. |
-| DB | `DATABASE_URL`이 있으면 Postgres(`license_*` 테이블 7개), 없으면 메모리 저장소. 풀 최대 5. | §12, §17. 옛 `sq_devices`/`sq_records`는 건드리지 않는다(삭제 없음). |
+| DB | `DATABASE_URL`(없으면 `HEROKU_POSTGRESQL_<COLOR>_URL`)이 있으면 Postgres(`license_*` 테이블 7개), 없으면 메모리 저장소(재시작 시 기록 사라짐). 풀 최대 5. | §12, §17. 옛 `sq_devices`/`sq_records`는 건드리지 않는다(삭제 없음). |
 | 마이그레이션 | `Procfile`에 `release: npm run db:migrate` 추가. `CREATE TABLE IF NOT EXISTS` + `license_schema_migrations` 기록. 웹 시작 시에도 같은 멱등 검사를 한 번 더(실패해도 서버는 뜸). | §17. 추가형만. |
 | DB TLS | Heroku Postgres 인증서 체인 문제로 **이 pg 풀에만** `ssl.rejectUnauthorized=false`(이전 server.js와 동일). 전역 TLS 검증은 끄지 않는다. | §17 "앱 전체의 인증서 검증을 끄지 않는다". |
 | SESSION_SECRET 없음 | Heroku 설정 변경 불가. 게스트 = 서버가 만든 32바이트 무작위 토큰(base64url). DB에는 SHA-256 해시만 저장, 브라우저는 localStorage에 두고 `Authorization: Bearer`로 보낸다. | §15 "서버가 발행한 무작위 ID와 보호된 세션"을 서명 쿠키 대신 고엔트로피 토큰으로 구현. 쿠키를 쓰지 않아 CSRF 표면이 없다. |

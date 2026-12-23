@@ -6,7 +6,7 @@
 |---|---|---|
 | Lint | `npm run lint` | 통과 |
 | 타입 | `npm run typecheck` | 통과 |
-| 단위·API | `npm test` (Vitest) | 6파일 69개 통과 |
+| 단위·API | `npm test` (Vitest) | 6파일 70개 통과 |
 | 콘텐츠 | `npm run content:validate` | 오류 0 · 경고 0 (장면 30, 문항 61, 진행형 정답 12/정지·양보형 18 · 문제은행 1136 중 1131 사용, 제외 5) |
 | 빌드 | `npm run build` | 통과 · 첫 화면 JS 112KB(gzip) + CSS 2.6KB, Phaser 318KB(gzip, 도로 화면에서 지연 로드), 문항 그림 2.7MB(필요한 문항에서만 로드) |
 | e2e | `npm run test:e2e` | 8개 통과 (모바일 360×740 7개, 데스크톱 1개) |
@@ -32,3 +32,8 @@
 - iPhone Safari·Android 실기기, 실제 모바일 회선 속도, 30fps 측정 → DEVICE_CHECKLIST.md.
 - 스크린리더 읽기 순서.
 - 콘텐츠의 법규 정확성(사람 검수 필요) → CONTENT_REVIEW.md.
+
+## 운영 확인 (2026-12-23 10:45 KST, dbe6a60 배포 후)
+- `/healthz` ok · `/` 302 → `/games/license/` · `/games/license/` 새 에셋 `index-BpP7oEkN.js` · 자식 경로 200 · API 404 JSON · `/sw.js` 자기 해제 워커 · 문항 그림 webp 200.
+- 게스트 → 학습 세션 → next(정답 없음) → attempt(서버 채점, 숙련도 '연습 중') → 같은 eventId 재전송 중복 처리 → 변형 장면(다른 장면군) → 실전 모의고사 409 → 연습 평가 40문항·2400초 → 답 저장 → 제출·재제출 같은 결과 → 다른 게스트 404 → 공식 문항 연습: 모두 정상.
+- **`/api/health`의 `store`가 `memory`**: 실행 중인 dyno에 `DATABASE_URL`이 없다. 진도·평가 기록은 dyno 재시작(하루 1회 이상) 때 사라진다. Heroku Postgres 애드온 연결 여부는 이쪽에서 확인할 수 없다(설정 변경 금지). 애드온이 색 이름(`HEROKU_POSTGRESQL_<COLOR>_URL`)으로만 붙어 있는 경우를 위해 그 변수도 읽도록 했다(다음 배포에서 확인).

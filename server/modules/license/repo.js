@@ -277,15 +277,26 @@ export class PgRepo {
 }
 
 /**
+ * DATABASE_URL, or — when a Heroku Postgres add-on is attached under a colour name only —
+ * the first HEROKU_POSTGRESQL_<COLOR>_URL. Never logged.
+ */
+export function resolveDatabaseUrl(env = process.env) {
+  if (env.DATABASE_URL) return env.DATABASE_URL;
+  const key = Object.keys(env).filter((k) => /^HEROKU_POSTGRESQL_[A-Z0-9_]+_URL$/.test(k)).sort()[0];
+  return key ? env[key] : null;
+}
+
+/**
  * Build the repo from the environment. Never logs or exposes the connection string.
  * TLS: Heroku Postgres presents a certificate the pg client cannot chain, so only this pool
  * uses rejectUnauthorized:false (same as the previous server); nothing disables TLS globally.
  */
 export async function repoFromEnv(env = process.env) {
-  if (!env.DATABASE_URL) return new MemoryRepo();
+  const url = resolveDatabaseUrl(env);
+  if (!url) return new MemoryRepo();
   const { default: pg } = await import('pg');
-  const local = /@(localhost|127\.0\.0\.1)[:/]/.test(env.DATABASE_URL);
-  const pool = new pg.Pool({ connectionString: env.DATABASE_URL, ssl: local ? false : { rejectUnauthorized: false }, max: 5 });
+  const local = /@(localhost|127\.0\.0\.1)[:/]/.test(url);
+  const pool = new pg.Pool({ connectionString: url, ssl: local ? false : { rejectUnauthorized: false }, max: 5 });
   pool.on('error', (e) => console.error('pg pool error:', e.message));
   const repo = new PgRepo(pool);
   repo.close = () => pool.end();

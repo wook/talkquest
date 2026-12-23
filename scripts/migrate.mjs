@@ -1,8 +1,8 @@
 // Release phase (Procfile `release: npm run db:migrate`). Additive, idempotent. Never prints DATABASE_URL.
-import { repoFromEnv } from '../server/modules/license/repo.js';
+import { repoFromEnv, resolveDatabaseUrl } from '../server/modules/license/repo.js';
 
-if (!process.env.DATABASE_URL) {
-  console.log('db:migrate: DATABASE_URL not set — nothing to migrate (memory store).');
+if (!resolveDatabaseUrl()) {
+  console.log('db:migrate: no DATABASE_URL (or HEROKU_POSTGRESQL_*_URL) — nothing to migrate (memory store).');
   process.exit(0);
 }
 const repo = await repoFromEnv();

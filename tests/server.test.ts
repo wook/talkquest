@@ -8,7 +8,7 @@ import { PGlite } from '@electric-sql/pglite';
 // @ts-expect-error plain JS server module
 import { createApp } from '../server/app.js';
 // @ts-expect-error plain JS server module
-import { MemoryRepo, PgRepo } from '../server/modules/license/repo.js';
+import { MemoryRepo, PgRepo, resolveDatabaseUrl } from '../server/modules/license/repo.js';
 // @ts-expect-error plain JS server module
 import { loadContent } from '../server/modules/license/content.js';
 // @ts-expect-error plain JS server module
@@ -276,5 +276,13 @@ describe('routing and static serving', () => {
     const r = await call('GET', '/api/health');
     expect(r.headers.get('content-security-policy')).toContain("script-src 'self'");
     expect(r.text).not.toMatch(/postgres:\/\//);
+  });
+});
+
+describe('database URL resolution', () => {
+  it('prefers DATABASE_URL, falls back to a Heroku colour URL, else memory', () => {
+    expect(resolveDatabaseUrl({ DATABASE_URL: 'postgres://a', HEROKU_POSTGRESQL_RED_URL: 'postgres://b' })).toBe('postgres://a');
+    expect(resolveDatabaseUrl({ HEROKU_POSTGRESQL_RED_URL: 'postgres://b' })).toBe('postgres://b');
+    expect(resolveDatabaseUrl({})).toBeNull();
   });
 });
