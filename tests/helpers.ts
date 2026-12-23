@@ -4,7 +4,7 @@ import type { ContentPack, QuestionBank, RoadState } from '../shared/license/typ
 export const pack = (): ContentPack => JSON.parse(readFileSync(new URL('../content/license/packs/dev-example-v1.json', import.meta.url), 'utf8'));
 export const bank = (): QuestionBank => JSON.parse(readFileSync(new URL('../content/license/bank/koroad-2026-11-30.json', import.meta.url), 'utf8'));
 
-export function road(overrides: Partial<RoadState> & { ego?: Partial<RoadState['ego']>; signals?: Partial<RoadState['signals']> } = {}): RoadState {
+export function road(overrides: Omit<Partial<RoadState>, 'ego' | 'signals'> & { ego?: Partial<RoadState['ego']>; signals?: Partial<RoadState['signals']> } = {}): RoadState {
   const base: RoadState = {
     templateId: 'signal_intersection',
     driveSide: 'right',
