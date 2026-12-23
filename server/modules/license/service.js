@@ -78,7 +78,8 @@ export function createService({ repo, content, now = () => Date.now(), random = 
         official: {
           available: P().blueprint.blueprintStatus === 'verified',
           status: P().blueprint.blueprintStatus,
-          reason: '유형별 출제 수·배점·복수 정답 처리 기준을 공식 자료로 아직 확인하지 못해 실전 모의고사는 잠겨 있어요.',
+          reason: '유형별 출제 수·배점·복수 정답 처리 기준이 공식 자료에 공개되어 있지 않아(2026-12-23 확인) 실전 모의고사는 잠겨 있어요. 임의로 배점을 만들지 않아요.',
+          checkedSources: P().blueprint.verificationEvidence,
           questionCount: P().blueprint.questionCount,
           durationSeconds: P().blueprint.durationSeconds,
           passScore: P().blueprint.passScore,

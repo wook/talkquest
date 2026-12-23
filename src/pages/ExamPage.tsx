@@ -70,8 +70,18 @@ export function ExamPage() {
           <h2>실전 모의고사 🔒</h2>
           <p>{course?.exam.official.reason}</p>
           <p className="small muted">
-            확인된 사실: 학과시험은 공개 문제은행 중 40문제, 40분, 1종 보통 70점·2종 보통 60점 이상 합격(한국도로교통공단 안내). 유형별 배점은 아직 확인 전이에요.
+            확인된 사실: 학과시험은 공개 문제은행 중 40문제, 40분, 1종 보통 70점·2종 보통 60점 이상 합격(한국도로교통공단 안내). 유형별 배점은 공식 자료에서 찾지 못했어요.
           </p>
+          {course?.exam.official.checkedSources && (
+            <details className="small">
+              <summary>확인한 곳</summary>
+              <ul data-testid="blueprint-evidence">
+                {course.exam.official.checkedSources.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            </details>
+          )}
           <button type="button" className="btn" onClick={tryOfficial}>
             실전 모의고사 열기
           </button>

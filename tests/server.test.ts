@@ -95,6 +95,8 @@ for (const kind of ['memory', 'pglite'] as const) {
       expect(r.status).toBe(200);
       expect(r.json.zones.filter((z: any) => z.status === 'playable').length).toBeGreaterThanOrEqual(3);
       expect(r.json.exam.official.available).toBe(false);
+      expect(r.json.exam.official.checkedSources.length).toBeGreaterThanOrEqual(5);
+      expect(r.json.exam.official.checkedSources.join(' ')).toContain('시행령 제50조');
       expect(r.json.bank[0].usable).toBeGreaterThan(1000);
       expect(r.json.learner.licenseType).toBe('KR_CLASS_1_ORDINARY');
     });

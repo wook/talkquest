@@ -79,7 +79,7 @@ export interface Course {
   zones: Zone[];
   bank: BankSummary[];
   exam: {
-    official: { available: boolean; reason: string; questionCount: number; durationSeconds: number; passScore: Record<string, number> };
+    official: { available: boolean; reason: string; checkedSources?: string[]; questionCount: number; durationSeconds: number; passScore: Record<string, number> };
     practice: { available: boolean; questionCount: number; durationSeconds: number };
   };
   learner: { id: string; licenseType: LicenseType } | null;

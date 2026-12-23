@@ -1128,7 +1128,14 @@ PACK = dict(
     blueprint={
         "id": "kr-car-official-profile-pending", "jurisdiction": "KR", "licenseTypes": ["KR_CLASS_1_ORDINARY", "KR_CLASS_2_ORDINARY"],
         "questionCount": 40, "durationSeconds": 2400, "passScore": {"KR_CLASS_1_ORDINARY": 70, "KR_CLASS_2_ORDINARY": 60},
-        "blueprintStatus": "pending_verification", "groups": [], "scoringPolicy": None, "verificationEvidence": ["SRC-KOROAD-EXAM: 40문제·40분·합격기준만 확인, 유형별 배점 미확인"],
+        "blueprintStatus": "pending_verification", "groups": [], "scoringPolicy": None, "verificationEvidence": [
+            "2026-12-23 SRC-KOROAD-EXAM (safedriving.or.kr 학과시험 안내): 시험시간 40분, 객관식(선다형), 공개 문제은행 중 40문제, 1종 보통 70점·2종 보통 60점. 유형별 문항 수·배점 없음.",
+            "2026-12-23 SRC-KOROAD-BANK (2026.11.30 시행 문제은행 공지): '총 40문항이 임의 방식으로 출제됩니다.' 유형별 구성·배점 없음.",
+            "2026-12-23 문제은행 PDF 본문 전체 검색('배점'·'출제 비율'·'문항 구성'): 출제 구성·배점 표 없음.",
+            "2026-12-23 도로교통법 시행령 제50조 ②: 필기시험 100점 만점, 1종 70점·2종 60점 이상 합격. 유형별 배점 규정 없음.",
+            "2026-12-23 도로교통법 시행규칙 제62조(학과시험문제의 출제와 관리)·제63조(필기시험의 출제비율: 법령 95%·점검 요령 5%): 문항 유형별 수·배점 규정 없음.",
+            "2026-12-23 웹 검색: 유형별 구성(문장형 2점·사진/일러스트 3점·동영상 5점 등)은 민간 사이트에만 있고 서로 다르며(예: 17/4/5/7/6/1, 18/3/4/6/8/1), 한 곳은 '공단의 공식 발표가 아님'이라고 밝힘. 공식 근거로 쓰지 않음.",
+        ],
     },
 )
 
