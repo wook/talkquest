@@ -1,6 +1,6 @@
 // Business logic for 부릉면허: guest identity, learning sessions, server-side grading, mastery,
 // recommendation, practice assessment (연습 평가). Answers never leave the server before submission.
-import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomInt, randomUUID } from 'node:crypto';
 import { gradeScenario, sameChoices, checkSelection } from '../../../shared/license/grading.ts';
 import { computeMastery, REVIEW_STEP_LABEL } from '../../../shared/license/mastery.ts';
 import { pickNext, pickVariant } from '../../../shared/license/recommend.ts';
@@ -49,6 +49,37 @@ export function createService({ repo, content, now = () => Date.now(), random = 
     if (!LICENSE_TYPES.includes(licenseType)) throw new HttpError(400, 'invalid_license_type');
     await repo.updateLearner(learner.id, { licenseType });
     return { id: learner.id, licenseType };
+  }
+
+  /* ---------------- 기기 이전 코드 (§15) ---------------- */
+
+  const CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; // no 0/O, 1/I/L
+  const TRANSFER_TTL_MS = 10 * 60 * 1000;
+  const normalizeCode = (c) => String(c ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+
+  async function createTransferCode(learner) {
+    const t = now();
+    if ((await repo.countTransferCodes(learner.id, t - 60 * 60 * 1000)) >= 6) throw new HttpError(429, 'too_many_codes', '코드는 한 시간에 6번까지 만들 수 있어요.');
+    const raw = Array.from({ length: 12 }, () => CODE_ALPHABET[randomInt(CODE_ALPHABET.length)]).join(''); // ~59 bits
+    const code = `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}`;
+    const expiresAt = t + TRANSFER_TTL_MS;
+    await repo.createTransferCode({ codeHash: hashToken('transfer:' + raw), learnerId: learner.id, expiresAt, now: t });
+    return { code, expiresAt, serverNow: t, singleUse: true };
+  }
+
+  async function redeemTransferCode(current, body) {
+    const raw = normalizeCode(body?.code);
+    if (raw.length !== 12) throw new HttpError(400, 'invalid_code', '코드 12자리를 확인해 주세요.');
+    const token = randomBytes(32).toString('base64url');
+    const moved = await repo.redeemTransferCode({ codeHash: hashToken('transfer:' + raw), newTokenHash: hashToken(token), now: now() });
+    // same message for wrong / used / expired codes so codes cannot be probed
+    if (!moved) throw new HttpError(404, 'code_not_valid', '코드가 틀렸거나, 이미 썼거나, 시간이 지났어요.');
+    return {
+      token,
+      learner: moved,
+      replacedGuestOnThisDevice: !!current && current.id !== moved.id,
+      note: '기록을 이 기기로 옮겼어요. 원래 기기의 게스트 열쇠는 더 이상 쓰이지 않아요. 이 기기에 있던 다른 게스트 기록은 합치지 않았어요(같은 풀이를 두 번 세지 않도록).',
+    };
   }
 
   /* ---------------- course ---------------- */
@@ -703,5 +734,5 @@ export function createService({ repo, content, now = () => Date.now(), random = 
     return { ok: true };
   }
 
-  return { createGuest, authenticate, setLicenseType, course, createLearningSession, next, attempt, heartbeat, progress, getDiagnosis, submitDiagnosis, cards, startExam, getExam, answerExam, submitExam, report };
+  return { createTransferCode, redeemTransferCode, createGuest, authenticate, setLicenseType, course, createLearningSession, next, attempt, heartbeat, progress, getDiagnosis, submitDiagnosis, cards, startExam, getExam, answerExam, submitExam, report };
 }

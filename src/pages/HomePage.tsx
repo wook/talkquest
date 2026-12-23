@@ -9,11 +9,18 @@ const ZONE_ICON: Record<string, string> = { start: '🚦', prep: '🪑', signal:
 export function HomePage() {
   const [course, setCourse] = useState<Course | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [replaced, setReplaced] = useState(false);
 
   const load = () =>
     ensureGuest()
       .then(() => api.course())
-      .then(setCourse)
+      .then((c) => {
+        setCourse(c);
+        if (sessionStorage.getItem('bureung.keyReplaced')) {
+          sessionStorage.removeItem('bureung.keyReplaced');
+          setReplaced(true);
+        }
+      })
       .catch(() => setError('서버에 연결하지 못했어요. 잠시 뒤 다시 열어 주세요.'));
   useEffect(() => {
     load();
@@ -55,6 +62,11 @@ export function HomePage() {
         )}
       </section>
 
+      {replaced && (
+        <p className="card warn" role="status">
+          이 기기의 게스트 열쇠가 더 이상 열리지 않아 새 게스트로 시작했어요. 다른 기기로 기록을 옮겼다면 정상이에요.
+        </p>
+      )}
       {error && (
         <p className="card warn" role="alert">
           {error}

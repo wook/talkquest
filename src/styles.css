@@ -164,3 +164,4 @@ main { padding-top: 10px; }
 .form-grid select { min-height: 44px; font: inherit; display: block; width: 100%; }
 .warn-list { color: var(--ng); }
 .legal ul { padding-left: 18px; }
+.transfer-code strong { font-family: ui-monospace, Menlo, monospace; font-size: 1.4rem; letter-spacing: 0.08em; }

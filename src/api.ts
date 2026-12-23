@@ -16,6 +16,7 @@ export class ApiError extends Error {
 }
 
 export const getToken = () => localStorage.getItem(TOKEN_KEY);
+export const setToken = (t: string) => localStorage.setItem(TOKEN_KEY, t);
 export const clearToken = () => localStorage.removeItem(TOKEN_KEY);
 
 async function call<T>(method: string, path: string, body?: unknown, auth = true): Promise<T> {
@@ -41,6 +42,8 @@ export function ensureGuest(licenseType?: LicenseType): Promise<void> {
       } catch (e) {
         if (!(e instanceof ApiError && e.status === 401)) throw e;
         clearToken();
+        // the key stopped working (e.g. progress was moved to another device with a 기기 이전 코드)
+        sessionStorage.setItem('bureung.keyReplaced', '1');
       }
     }
     const g = await call<{ token: string }>('POST', '/guest-session', { licenseType }, false);
@@ -202,6 +205,8 @@ export const api = {
   exam: (id: string) => call<ExamView>('GET', `/exams/${id}`),
   answerExam: (id: string, itemId: string, choiceIds: string[]) => call<{ ok: boolean }>('PUT', `/exams/${id}/answers/${encodeURIComponent(itemId)}`, { choiceIds }),
   submitExam: (id: string) => call<ExamView>('POST', `/exams/${id}/submit`),
+  createTransferCode: () => call<{ code: string; expiresAt: number; serverNow: number }>('POST', '/transfer-codes'),
+  redeemTransferCode: (code: string) => call<{ token: string; learner: { id: string; licenseType: LicenseType }; replacedGuestOnThisDevice: boolean; note: string }>('POST', '/transfer-codes/redeem', { code }),
   heartbeat: (sessionId: string, seq: number, activeMs: number, keepalive = false) =>
     fetch(`${API}/learning-sessions/${sessionId}/heartbeat`, {
       method: 'POST',

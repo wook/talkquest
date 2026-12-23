@@ -136,6 +136,19 @@ export const MIGRATIONS = [
       `ALTER TABLE license_content_reports ADD COLUMN IF NOT EXISTS updated_at timestamptz`,
     ],
   ],
+  [
+    '004_license_transfer_codes',
+    [
+      `CREATE TABLE IF NOT EXISTS license_transfer_codes (
+         code_hash text PRIMARY KEY,
+         learner_id uuid NOT NULL REFERENCES license_learners(id) ON DELETE CASCADE,
+         created_at timestamptz NOT NULL DEFAULT now(),
+         expires_at timestamptz NOT NULL,
+         used_at timestamptz
+       )`,
+      `CREATE INDEX IF NOT EXISTS license_transfer_codes_learner ON license_transfer_codes (learner_id, created_at)`,
+    ],
+  ],
 ];
 
 /** @param {{ query: (sql: string, params?: unknown[]) => Promise<{ rows: any[] }> }} db */

@@ -49,6 +49,11 @@ export function licenseRouter({ service, enabled = true, rate, admin = null, rep
     res.status(201);
     return service.createGuest(req.body?.licenseType);
   }));
+  r.post('/transfer-codes', auth(async (_req, res, l) => {
+    res.status(201);
+    return service.createTransferCode(l);
+  }));
+  r.post('/transfer-codes/redeem', optionalAuth(async (req, _res, l) => service.redeemTransferCode(l, req.body)));
   r.get('/me', auth(async (_req, _res, l) => ({ id: l.id, licenseType: l.licenseType })));
   r.patch('/me', auth(async (req, _res, l) => service.setLicenseType(l, req.body?.licenseType)));
   r.get('/course', optionalAuth(async (_req, _res, l) => service.course(l)));

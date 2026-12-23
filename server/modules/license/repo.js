@@ -106,6 +106,27 @@ export class MemoryRepo {
   async listSessions(learnerId) {
     return [...this.sessions.values()].filter((s) => s.learnerId === learnerId).map(clone);
   }
+  /* ---- 기기 이전 코드 (§15) ---- */
+  async createTransferCode({ codeHash, learnerId, expiresAt, now }) {
+    this.codes ??= new Map();
+    for (const c of this.codes.values()) if (c.learnerId === learnerId && !c.usedAt) c.usedAt = now; // older unused codes stop working
+    this.codes.set(codeHash, { codeHash, learnerId, createdAt: now, expiresAt, usedAt: null });
+  }
+  async countTransferCodes(learnerId, since) {
+    return [...(this.codes?.values() ?? [])].filter((c) => c.learnerId === learnerId && c.createdAt >= since).length;
+  }
+  /** Single-use: marks the code used and re-keys the learner in one step (JS is single-threaded here). */
+  async redeemTransferCode({ codeHash, newTokenHash, now }) {
+    const c = this.codes?.get(codeHash);
+    if (!c || c.usedAt || c.expiresAt <= now) return null;
+    const learner = this.learners.get(c.learnerId);
+    if (!learner) return null;
+    c.usedAt = now;
+    this.byToken.delete(learner.tokenHash);
+    learner.tokenHash = newTokenHash;
+    this.byToken.set(newTokenHash, learner.id);
+    return { id: learner.id, licenseType: learner.licenseType };
+  }
   /* ---- admin (§16) ---- */
   async createDraft(d) {
     this.drafts ??= new Map();
@@ -336,6 +357,32 @@ export class PgRepo {
   async listSessions(learnerId) {
     const r = await this.db.query(`SELECT * FROM license_sessions WHERE learner_id = $1 ORDER BY created_at ASC LIMIT 2000`, [learnerId]);
     return r.rows.map((row) => this.#session(row));
+  }
+  /* ---- 기기 이전 코드 (§15) ---- */
+  async createTransferCode({ codeHash, learnerId, expiresAt, now }) {
+    await this.db.query(`UPDATE license_transfer_codes SET used_at = to_timestamp($2 / 1000.0) WHERE learner_id = $1 AND used_at IS NULL`, [learnerId, now]);
+    await this.db.query(`INSERT INTO license_transfer_codes (code_hash, learner_id, created_at, expires_at) VALUES ($1, $2, to_timestamp($3 / 1000.0), to_timestamp($4 / 1000.0))`, [codeHash, learnerId, now, expiresAt]);
+  }
+  async countTransferCodes(learnerId, since) {
+    const r = await this.db.query(`SELECT count(*)::int AS n FROM license_transfer_codes WHERE learner_id = $1 AND created_at >= to_timestamp($2 / 1000.0)`, [learnerId, since]);
+    return r.rows[0].n;
+  }
+  /**
+   * One statement = one transaction: the code is consumed only if unused and unexpired, and the learner's token hash
+   * is replaced in the same statement. Two devices racing with the same code: exactly one gets a row back.
+   */
+  async redeemTransferCode({ codeHash, newTokenHash, now }) {
+    const r = await this.db.query(
+      `WITH c AS (
+         UPDATE license_transfer_codes SET used_at = to_timestamp($3 / 1000.0)
+         WHERE code_hash = $1 AND used_at IS NULL AND expires_at > to_timestamp($3 / 1000.0)
+         RETURNING learner_id
+       )
+       UPDATE license_learners l SET token_hash = $2, last_seen_at = now() FROM c WHERE l.id = c.learner_id RETURNING l.id, l.license_type`,
+      [codeHash, newTokenHash, now],
+    );
+    const row = r.rows[0];
+    return row ? { id: row.id, licenseType: row.license_type } : null;
   }
   /* ---- admin (§16) ---- */
   #draft(row) {
