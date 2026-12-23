@@ -98,6 +98,10 @@ for (const kind of ['memory', 'pglite'] as const) {
       expect(r.json.exam.official.checkedSources.length).toBeGreaterThanOrEqual(5);
       expect(r.json.exam.official.checkedSources.join(' ')).toContain('시행령 제50조');
       expect(r.json.bank[0].usable).toBeGreaterThan(1000);
+      // all 35 동영상 문항 (966~1000) stay 영상 문항 준비 중; none is served as a text item
+      expect(r.json.bank[0].videoPending.length).toBe(35);
+      expect(r.json.bank[0].videoPending[0]).toBe(966);
+      expect(content.usableBank.some((i: any) => i.mediaKind === 'video' || /홈페이지 참조/.test(i.prompt))).toBe(false);
       expect(r.json.learner.licenseType).toBe('KR_CLASS_1_ORDINARY');
     });
 

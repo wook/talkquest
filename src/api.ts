@@ -76,6 +76,7 @@ export interface BankSummary {
   usable: number;
   mediaPending: number;
   byMedia: Record<string, number>;
+  videoPending: number[];
 }
 export interface Course {
   contentPack: { label: string; version: string; scenarioCount: number };

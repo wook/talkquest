@@ -3,6 +3,7 @@ import { useOnline } from '../app/online.ts';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError, api, ensureGuest, type Course, type ExamView } from '../api.ts';
 import { Choices } from '../components/Choices.tsx';
+import { VideoPendingNote } from '../components/VideoPendingNote.tsx';
 
 function useClock(view: ExamView | null) {
   // server time base: remaining = expiresAt - (serverNow + elapsed since load)
@@ -97,6 +98,7 @@ export function ExamPage() {
           <h2>연습 평가</h2>
           <p>공식 문제은행(2026-11-30 시행) 문항 40개 · 40분. 학습 중에 풀어 본 문항은 되도록 빼고 골라요. 시간은 서버 기준으로 흐르고, 다른 앱으로 가도 멈추지 않아요.</p>
           {!online && <p className="small warn-list">평가는 온라인에서만 볼 수 있어요. 시간과 채점을 서버가 맡아요.</p>}
+          <VideoPendingNote bank={course?.bank[0]} />
           <p className="small muted">결과는 “연습 정답률”이에요. 문항 유형 구성이 실제 시험과 다를 수 있어 시험 점수나 합격 여부로 바꿔 읽을 수 없어요.</p>
           <button type="button" className="btn primary" onClick={start} disabled={busy || !online || !course?.exam.practice.available} data-testid="start-practice">
             연습 평가 시작

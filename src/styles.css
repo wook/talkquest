@@ -165,3 +165,4 @@ main { padding-top: 10px; }
 .warn-list { color: var(--ng); }
 .legal ul { padding-left: 18px; }
 .transfer-code strong { font-family: ui-monospace, Menlo, monospace; font-size: 1.4rem; letter-spacing: 0.08em; }
+.video-note { background: #fffde7; border: 1px solid #ffe082; border-radius: 12px; padding: 8px 10px; }

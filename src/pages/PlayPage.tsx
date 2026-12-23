@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { ApiError, api, ensureGuest, flushQueue, newEventId, submitAttempt, type AttemptResponse, type NextResponse } from '../api.ts';
 import { Choices } from '../components/Choices.tsx';
+import { VideoPendingNote } from '../components/VideoPendingNote.tsx';
+import type { BankSummary } from '../api.ts';
 import { RoadView, type RoadViewHandle } from '../game/RoadView.tsx';
 import { useSettings } from '../app/settings.ts';
 import { resetItemTimer, takeItemMs, trackSession } from '../app/activeTime.ts';
@@ -28,6 +30,10 @@ export function PlayPage({ mode }: { mode: 'zone' | 'bank' | 'review' }) {
   const [pending, setPending] = useState<{ body: Parameters<typeof submitAttempt>[1] } | null>(null);
   const [showSources, setShowSources] = useState(false);
   const [reported, setReported] = useState(false);
+  const [bankInfo, setBankInfo] = useState<BankSummary | undefined>(undefined);
+  useEffect(() => {
+    if (mode === 'bank') api.course().then((c) => setBankInfo(c.bank[0])).catch(() => {});
+  }, [mode]);
   const shownAt = useRef(Date.now());
   const road = useRef<RoadViewHandle>(null);
   const feedbackRef = useRef<HTMLDivElement>(null);
@@ -158,6 +164,7 @@ export function PlayPage({ mode }: { mode: 'zone' | 'bank' | 'review' }) {
         )}
       </div>
 
+      {mode === 'bank' && <VideoPendingNote bank={bankInfo} />}
       {error && (
         <div className="card warn" role="alert">
           <p>{error}</p>

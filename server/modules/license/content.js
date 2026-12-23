@@ -68,6 +68,8 @@ export function loadContent({ root = ROOT, basePath = '/games/license/', pack: g
     usable: b.report.usable,
     mediaPending: b.report.mediaPending,
     byMedia: b.report.byMedia,
+    // 동영상 문항: PDF 에 영상이 없어 '영상 문항 준비 중' (학습·연습 평가에서 빠짐, 텍스트로 바꾸지 않음)
+    videoPending: bankItems.filter((i) => i.mediaKind === 'video' && !i.usable).map((i) => i.sourceItemNo).sort((x, y) => x - y),
   }));
 
   const conceptById = new Map(pack.concepts.map((c) => [c.id, c]));

@@ -55,6 +55,7 @@ test('API and asset 404s are not HTML', async ({ request }) => {
 test('official bank practice shows the official 해설 after answering', async ({ page }) => {
   await page.goto('/games/license/play/bank');
   await expect(page.getByText(/공식 문제은행 \(2026-11-30 시행\) · \d+번/)).toBeVisible();
+  await expect(page.getByTestId('video-pending')).toBeVisible();
   await answerCurrent(page);
   await expect(page.getByTestId('feedback')).toContainText('공식 문제은행 해설');
 });
@@ -63,6 +64,8 @@ test('practice assessment: locked mock exam, 40 items, server timer, result as �
   await page.goto('/games/license/exam');
   await page.getByRole('button', { name: '실전 모의고사 열기' }).click();
   await expect(page.getByRole('status')).toContainText('배점');
+  await expect(page.getByTestId('video-pending')).toContainText('영상 문항 준비 중');
+  await expect(page.getByTestId('video-pending')).toContainText('966~1000번');
   await page.getByTestId('start-practice').click();
   await expect(page.getByRole('timer')).toContainText(/(39|40):\d\d/);
   await expect(page.locator('.exam-grid .cell')).toHaveCount(40);

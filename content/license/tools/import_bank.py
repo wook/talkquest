@@ -240,7 +240,9 @@ def build(items, media_dir, tmp):
         if [n for n, _ in sorted(it["choices"].items())] != list(range(1, len(it["choices"]) + 1)):
             issues.append("choice_numbers_not_sequential")
         has_cue = bool(VISUAL_CUE.search(prompt)) or bool(it["conditions"]) or bool(it["images"])
-        if "동영상" in prompt:
+        # 동영상 문항: 질문에 '동영상'이 있거나, 영상 게시판을 가리키는 '(홈페이지 참조)'가 붙은 문항 (966~1000번).
+        # PDF 에는 영상이 없으므로 텍스트 문항으로 바꾸지 않고 '영상 문항 준비 중'으로 둔다 (가이드 §2·§3).
+        if "동영상" in prompt or "홈페이지 참조" in prompt:
             kind = "video"
         elif not has_cue:
             kind = "text"

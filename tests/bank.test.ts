@@ -48,8 +48,12 @@ describe('imported KoROAD bank (2026-11-30 시행)', () => {
   });
   it('validates cleanly except the documented flagged items', () => {
     const { report, itemIssues } = validateBank(b);
-    expect(report.usable).toBeGreaterThanOrEqual(1100);
-    expect(itemIssues.size).toBeLessThanOrEqual(10);
+    expect(report.usable).toBeGreaterThanOrEqual(1090);
+    const video = b.items.filter((i) => i.mediaKind === 'video');
+    // 966~1000: the video board items; never usable as text
+    expect(video.map((i) => i.sourceItemNo)).toEqual(Array.from({ length: 35 }, (_, k) => 966 + k));
+    for (const v of video) expect(v.mediaStatus).toBe('pending');
+    expect([...itemIssues.keys()].filter((id) => !video.some((v) => v.id === id)).length).toBeLessThanOrEqual(10);
     for (const i of b.items) if (i.mediaKind !== 'text' && i.mediaStatus === 'ready') expect(i.mediaFile).toMatch(/^media\/bank\/q\d{4}\.webp$/);
   });
   it('stored flags equal what the validator computes (no drift)', () => {

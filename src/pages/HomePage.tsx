@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { api, ensureGuest, type Course } from '../api.ts';
 import type { LicenseType } from '../../shared/license/types.ts';
+import { VideoPendingNote } from '../components/VideoPendingNote.tsx';
 
 const LICENSE_LABEL: Record<LicenseType, string> = { KR_CLASS_1_ORDINARY: '1종 보통', KR_CLASS_2_ORDINARY: '2종 보통' };
 const ZONE_ICON: Record<string, string> = { start: '🚦', prep: '🪑', signal: '🚥', intersection: '✚', local: '🏫', hazard: '🚑', review: '🔧', final: '📝' };
@@ -147,6 +148,7 @@ export function HomePage() {
                 한국도로교통공단이 공개한 학과시험 문제은행 {bank.total}문항 중 {bank.usable}문항을 풀 수 있어요.
                 {bank.mediaPending > 0 && ` 그림·영상을 아직 옮기지 못한 ${bank.mediaPending}문항은 '미디어 준비 중'이라 빠져 있어요.`}
               </p>
+              <VideoPendingNote bank={bank} />
               <Link className="btn primary" to="/play/bank" data-testid="bank-practice">
                 공식 문항 10개 풀기
               </Link>

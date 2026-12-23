@@ -49231,8 +49231,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 966,
    "sourceFamilyId": "official:966",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상을 보고 확인되는 가장 위험한 상황은? (홈페이지 참조)",
    "choices": [
@@ -49268,8 +49268,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 321,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49280,8 +49284,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 967,
    "sourceFamilyId": "official:967",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상을 보고 확인되는 가장 위험한 상황은? (홈페이지 참조)",
    "choices": [
@@ -49316,8 +49320,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 321,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49328,8 +49336,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 968,
    "sourceFamilyId": "official:968",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상을 보고 확인되는 가장 위험한 상황은? (홈페이지 참조)",
    "choices": [
@@ -49367,8 +49375,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 321,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49379,8 +49391,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 969,
    "sourceFamilyId": "official:969",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 중 어린이 보호구역에서 횡단하는 어린이를 보호하기 위해 도로교통법규를 준수하는 차는? (홈페이지 참조)",
    "choices": [
@@ -49417,8 +49429,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 322,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49429,8 +49445,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 970,
    "sourceFamilyId": "official:970",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상을 보고 확인되는 가장 위험한 상황은? (홈페이지 참조)",
    "choices": [
@@ -49467,8 +49483,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 322,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49479,8 +49499,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 971,
    "sourceFamilyId": "official:971",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상을 보고 확인되는 가장 위험한 상황은? (홈페이지 참조)",
    "choices": [
@@ -49518,8 +49538,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 322,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49530,8 +49554,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 972,
    "sourceFamilyId": "official:972",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 중 교차로에서 횡단하는 보행자 보호를 위해 도로교통법규를 준수하는 차는? (홈페이지 참조)",
    "choices": [
@@ -49568,8 +49592,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 323,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49580,8 +49608,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 973,
    "sourceFamilyId": "official:973",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상에서 운전자가 해야할 조치로 맞는 것은? (홈페이지 참조)",
    "choices": [
@@ -49618,8 +49646,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 323,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49630,8 +49662,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 974,
    "sourceFamilyId": "official:974",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상에서 운전자가 해야 할 행동으로 맞는 것은? (홈페이지 참조)",
    "choices": [
@@ -49667,8 +49699,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 323,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49679,8 +49715,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 975,
    "sourceFamilyId": "official:975",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상에서 나타난 가장 위험한 상황은? (홈페이지 참조)",
    "choices": [
@@ -49718,8 +49754,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 324,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49730,8 +49770,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 976,
    "sourceFamilyId": "official:976",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상에서 가장 위험한 상황으로 맞는 것은? (홈페이지 참조)",
    "choices": [
@@ -49770,8 +49810,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 324,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49782,8 +49826,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 977,
    "sourceFamilyId": "official:977",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상에서 나타난 상황 중 가장 위험한 경우는? (홈페이지 참조)",
    "choices": [
@@ -49821,8 +49865,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 324,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49833,8 +49881,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 978,
    "sourceFamilyId": "official:978",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상에서 확인되는 위험상황으로 틀린 것은? (홈페이지 참조) (버스감속하며 중앙선 침범하는 영상)",
    "choices": [
@@ -49871,8 +49919,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 325,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49883,8 +49935,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 979,
    "sourceFamilyId": "official:979",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상에서 운전자가 운전 중 예측되는 위험한 상황으로 발생 가능성이 가장 낮은 것은? (홈페이지 참조)",
    "choices": [
@@ -49921,8 +49973,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 325,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49933,8 +49989,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 980,
    "sourceFamilyId": "official:980",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상에서 예측되는 가장 위험한 상황으로 맞는 것은? (홈페이지 참조)",
    "choices": [
@@ -49970,8 +50026,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 325,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -49982,8 +50042,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 981,
    "sourceFamilyId": "official:981",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "운전자의 행위 중 가장 안전하지 않은 것은? (홈페이지 참조)",
    "choices": [
@@ -50021,8 +50081,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 326,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50033,8 +50097,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 982,
    "sourceFamilyId": "official:982",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "운전자의 행위 중 도로교통법 위반은? (홈페이지 참조)",
    "choices": [
@@ -50070,8 +50134,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 326,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50082,8 +50150,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 983,
    "sourceFamilyId": "official:983",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "운전자의 행위 중 도로교통법 위반은? (홈페이지 참조)",
    "choices": [
@@ -50120,8 +50188,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 327,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50132,8 +50204,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 984,
    "sourceFamilyId": "official:984",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 중 도로교통법을 준수한 차로 짝지어진 것은? (홈페이지 참조)",
    "choices": [
@@ -50169,8 +50241,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 327,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50181,8 +50257,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 985,
    "sourceFamilyId": "official:985",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "영상에서 확인되는 주인공 운전자의 도로교통법 위반으로 바르게 짝지어진 것은? (홈페이지 참조)",
    "choices": [
@@ -50221,8 +50297,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 328,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50233,8 +50313,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 986,
    "sourceFamilyId": "official:986",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "주거지역을 통행중이다. 운전 중 주의해야 할 대상 및 장소와 가장 거리가 먼 것은? (홈페이지 참조)",
    "choices": [
@@ -50273,8 +50353,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 328,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50285,8 +50369,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 987,
    "sourceFamilyId": "official:987",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상에서 가장 올바른 운전행동으로 맞는 것은? (홈페이지 참조)",
    "choices": [
@@ -50324,8 +50408,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 328,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50336,8 +50424,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 988,
    "sourceFamilyId": "official:988",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "영상에서 확인되는 교통사고를 예방하는 방법과 거리가 먼 것은? (홈페이지 참조)",
    "choices": [
@@ -50376,8 +50464,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 329,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50388,8 +50480,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 989,
    "sourceFamilyId": "official:989",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "교차로에 접근하여 통과중이다. 도로교통법상 위반으로 맞는 것은? (홈페이지 참조)(홍보성 문제_회전교차로 통과)",
    "choices": [
@@ -50425,8 +50517,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 329,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50437,8 +50533,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 990,
    "sourceFamilyId": "official:990",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "교차로에 좌회전으로 진입하여 통행하려 한다. 확인되는 상황으로 맞는 설명은? (홈페이지 참조)",
    "choices": [
@@ -50476,8 +50572,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 329,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50488,8 +50588,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 991,
    "sourceFamilyId": "official:991",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "영상과 같은 하이패스차로 통행에 대한 설명이다. 잘못된 것은? (홈페이지 참조)",
    "choices": [
@@ -50524,8 +50624,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 330,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50536,8 +50640,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 992,
    "sourceFamilyId": "official:992",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 중 이면도로에서 위험을 예측할 때 가장 주의하여야 하는 것은? (홈페이지 참조)",
    "choices": [
@@ -50575,8 +50679,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 330,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50587,8 +50695,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 993,
    "sourceFamilyId": "official:993",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "편도1차로를 통행중이다. 위험한 상황으로 맞는 것은? (홈페이지 참조)",
    "choices": [
@@ -50623,8 +50731,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 330,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50635,8 +50747,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 994,
    "sourceFamilyId": "official:994",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 영상에서 우회전하고자 경운기를 앞지르기 하는 상황에서 예측되는 가장 위험한 상황은? (홈페이지 참조)",
    "choices": [
@@ -50672,8 +50784,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 331,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50684,8 +50800,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 995,
    "sourceFamilyId": "official:995",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "고속도로에서 진출하려고 한다. 올바른 방법으로 가장 적절한 것은? (홈페이지 참조)",
    "choices": [
@@ -50721,8 +50837,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 331,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50733,8 +50853,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 996,
    "sourceFamilyId": "official:996",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "영상에서 확인된 위험한 요소 및 상황으로 볼 수 없는 것은? (홈페이지 참조)",
    "choices": [
@@ -50770,8 +50890,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 331,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50836,8 +50960,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 998,
    "sourceFamilyId": "official:998",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "야간에 커브 길을 주행할 때 운전자의 눈이 부실 수 있다. 어떻게 해야 하나? (홈페이지 참조)",
    "choices": [
@@ -50873,8 +50997,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 332,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
@@ -50885,8 +51013,8 @@
    "sourceId": "SRC-KOROAD-BANK",
    "sourceItemNo": 999,
    "sourceFamilyId": "official:999",
-   "mediaKind": "text",
-   "mediaStatus": "ready",
+   "mediaKind": "video",
+   "mediaStatus": "pending",
    "conditions": [],
    "prompt": "다음 중 신호없는 횡단보도를 횡단하는 보행자를 보호하기 위해 도로교통법규를 준수하는 차는? (홈페이지 참조)",
    "choices": [
@@ -50922,8 +51050,12 @@
     "KR_CLASS_2_ORDINARY"
    ],
    "extraction": "auto_checked",
-   "parseIssues": [],
-   "issues": [],
+   "parseIssues": [
+    "video_not_in_pdf"
+   ],
+   "issues": [
+    "video_not_in_pdf"
+   ],
    "page": 332,
    "label": "공식 문제은행 (2026-11-30 시행)"
   },
