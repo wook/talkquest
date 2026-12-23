@@ -20,7 +20,7 @@ const COMPRESSIBLE = new Set(['.html', '.js', '.css', '.json', '.webmanifest', '
 export function cacheControlFor(rel) {
   if (rel.startsWith('/assets/')) return 'public, max-age=31536000, immutable'; // content-hashed
   if (rel.startsWith('/media/')) return 'public, max-age=86400';
-  if (rel === '/index.html' || rel.endsWith('.webmanifest')) return 'no-cache';
+  if (rel === '/index.html' || rel === '/sw.js' || rel.endsWith('.webmanifest')) return 'no-cache';
   return 'public, max-age=3600';
 }
 

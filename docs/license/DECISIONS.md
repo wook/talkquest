@@ -8,7 +8,7 @@
 | 같은 저장소·같은 Heroku 앱 | `wook/talkquest` main → Heroku 자동 배포. 웹 프로세스 1개. | 가이드 §11 "같은 서비스에 추가" 그대로. 기존 SpeakQuest는 사용자 요청으로 **대체**(삭제)했다. |
 | Node 26.x 유지 | `engines.node = 26.x`, `.nvmrc 26` | 가이드 예시의 24.x는 신규 앱 기준. 기존 앱이 26.x로 돌고 있어 런타임 변경을 이번 작업과 섞지 않았다(§10 "Node 버전 변경은 분리"). |
 | `/` → `/games/license/` 302 | 루트에는 다른 게임이 없어 진입점을 게임으로 보낸다. | 가이드는 `/games/license/`만 제안. 루트 리디렉트는 사용자 결정 대상(TASKS 참고). |
-| 옛 서비스 워커 정리 | `/sw.js`는 SpeakQuest 캐시(`speakquest-*`)만 지우고 스스로 해제한 뒤 열린 탭을 새로고침하는 워커를 준다. | 기존 방문자가 캐시된 옛 화면에 갇히지 않게. 새 게임은 사이트 전체 서비스 워커를 등록하지 않는다(§11). PWA 오프라인은 미구현. |
+| 옛 서비스 워커 정리 | `/sw.js`는 SpeakQuest 캐시(`speakquest-*`)만 지우고 스스로 해제한 뒤 열린 탭을 새로고침하는 워커를 준다. | 기존 방문자가 캐시된 옛 화면에 갇히지 않게. 새 게임은 사이트 전체 서비스 워커를 등록하지 않는다(§11). PWA 는 아래 'PWA' 절. |
 | 라우팅 순서 | `/healthz`, `/api/health` → `/api/license/v1/*`(JSON 404) → `/api/*` JSON 404 → `/`·`/sw.js` → `/games/license/*` 정적+SPA 폴백 → 그 외 text 404 | §11 통합 순서. 확장자가 있는 파일 404는 HTML이 아니다. |
 | Vite base = 라우터 basename | `base: '/games/license/'`, `basename: '/games/license'` | §11. |
 | DB | `DATABASE_URL`(없으면 `HEROKU_POSTGRESQL_<COLOR>_URL`)이 있으면 Postgres(`license_*` 테이블 7개), 없으면 메모리 저장소(재시작 시 기록 사라짐). 풀 최대 5. | §12, §17. 옛 `sq_devices`/`sq_records`는 건드리지 않는다(삭제 없음). |
@@ -57,3 +57,9 @@
 - `POST /transfer-codes/redeem`: **SQL 문 1개(CTE)** 로 '미사용·미만료 코드 소비 + 학습자 token_hash 교체'를 함께 한다. 같은 코드를 두 기기가 동시에 써도 한 쪽만 성공. 기록(시도·숙련도·평가·진단)은 학습자 ID 에 그대로 있으므로 복사·병합이 없고 **이중 반영이 생기지 않는다**. 원래 기기의 열쇠는 401 → 새 게스트로 시작하고 홈에 안내.
 - 받는 기기에 있던 다른 게스트 기록은 **합치지 않는다**(같은 문항 풀이를 두 번 세지 않기 위해). 틀린·쓴·만료된 코드는 같은 404 로 답해 코드 존재 여부를 알 수 없게 한다.
 - 복구 한계는 설정 화면에 적었다: 브라우저 데이터를 지운 뒤에는 코드를 만들 수 없어 되찾을 수 없음, 본인 확인 수단 없음.
+
+## PWA (§15) — 2026-12-23
+- `manifest.webmanifest`(scope·start_url·id = `/games/license/`, 아이콘 192/512 PNG + SVG). 서비스 워커는 `/games/license/sw.js`, **scope `/games/license/`**(사이트 전체 아님). 루트 `/sw.js` 는 그대로 옛 SpeakQuest 정리용.
+- 빌드 때 Vite 플러그인이 `sw.js` 를 만든다: 캐시 이름 `bureung-shell-<ContentPack 버전>-<빌드 해시>`, 미리 저장 목록 = index.html·해시된 JS/CSS(관리자 화면 제외)·아이콘·manifest. 새 버전이 활성화되면 `bureung-shell-*` 의 옛 캐시를 지운다.
+- **캐시하지 않는 것**: `/api/` 전부(채점·정답·게스트 기록·평가), 공식 문제은행 그림(`/media/`, 재배포 권리 미확인). 그래서 규칙·문항·정답은 항상 서버의 현재 ContentPack 에서 오고, 만료된 규칙으로 오프라인 학습이 이어질 수 없다.
+- 탐색 요청은 네트워크 우선(새 배포를 바로 받음), 오프라인이면 캐시된 화면 틀 + '오프라인' 안내. 학습 답은 기존처럼 localStorage 대기열(같은 eventId)로 보관 후 재전송. **연습/실전 평가는 온라인 전용**: 오프라인이면 시작 버튼을 끈다.

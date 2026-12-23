@@ -22,4 +22,9 @@ export default tseslint.config(
     languageOptions: { globals: { ...globals.node } },
     rules: { '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }] },
   },
+  {
+    // service worker template: __SHELL_LIST__ is replaced at build time (vite.config.ts serviceWorker())
+    files: ['scripts/sw-template.js'],
+    languageOptions: { globals: { ...globals.serviceworker, __SHELL_LIST__: 'readonly' } },
+  },
 );

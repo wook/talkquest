@@ -1,4 +1,5 @@
 import { lazy, Suspense } from 'react';
+import { useOnline } from './online.ts';
 import { createBrowserRouter, RouterProvider, Link, Outlet, useRouteError } from 'react-router';
 import { useSettings } from './settings.ts';
 import { HomePage } from '../pages/HomePage.tsx';
@@ -18,6 +19,7 @@ export const BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '');
 
 function Shell() {
   const s = useSettings();
+  const online = useOnline();
   return (
     <div className={`app${s.largeText ? ' large-text' : ''}${s.reducedMotion ? ' reduced-motion' : ''}`}>
       <header className="topbar">
@@ -32,6 +34,11 @@ function Shell() {
         </nav>
       </header>
       <main>
+        {!online && (
+          <p className="card warn" role="status" data-testid="offline">
+            오프라인이에요. 채점과 기록은 서버에서 하므로 학습·연습 평가는 연결된 뒤에 이어서 할 수 있어요. 보낸 답은 이 기기에 보관했다가 다시 보내요.
+          </p>
+        )}
         <Outlet />
       </main>
     </div>
