@@ -1,39 +1,73 @@
-import { createHashRouter, RouterProvider } from 'react-router';
-import { AppShell } from './AppShell';
-import { SettingsProvider } from './settings';
-import { HomePage } from '../features/home/HomePage';
-import { TownPage } from '../features/town/TownPage';
-import { MissionPage } from '../features/mission/MissionPage';
-import { ResultsPage } from '../features/results/ResultsPage';
-import { SkillsPage } from '../features/skills/SkillsPage';
-import { CollectionPage } from '../features/collection/CollectionPage';
-import { SettingsPage } from '../features/settings/SettingsPage';
-import { ReviewPage } from '../features/review/ReviewPage';
-import { ErrorPage } from './ErrorPage';
+import { createBrowserRouter, RouterProvider, Link, Outlet, useRouteError } from 'react-router';
+import { useSettings } from './settings.ts';
+import { HomePage } from '../pages/HomePage.tsx';
+import { PlayPage } from '../pages/PlayPage.tsx';
+import { ExamPage } from '../pages/ExamPage.tsx';
+import { ProgressPage } from '../pages/ProgressPage.tsx';
+import { GaragePage } from '../pages/GaragePage.tsx';
+import { SettingsPage } from '../pages/SettingsPage.tsx';
+import { AboutPage } from '../pages/AboutPage.tsx';
 
-const router = createHashRouter([
-  {
-    path: '/',
-    element: <AppShell />,
-    errorElement: <ErrorPage />,
-    children: [
-      { index: true, element: <HomePage /> },
-      { path: 'town', element: <TownPage /> },
-      { path: 'mission/:missionId', element: <MissionPage /> },
-      { path: 'results/:sessionId', element: <ResultsPage /> },
-      { path: 'review', element: <ReviewPage /> },
-      { path: 'skills', element: <SkillsPage /> },
-      { path: 'collection', element: <CollectionPage /> },
-      { path: 'settings', element: <SettingsPage /> },
-      { path: '*', element: <ErrorPage /> },
-    ],
-  },
-]);
+/** Router basename = Vite base without the trailing slash (guide §11). */
+export const BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function Shell() {
+  const s = useSettings();
+  return (
+    <div className={`app${s.largeText ? ' large-text' : ''}${s.reducedMotion ? ' reduced-motion' : ''}`}>
+      <header className="topbar">
+        <Link to="/" className="brand" aria-label="부릉면허 처음으로">
+          <span aria-hidden>🚗</span> 부릉면허
+        </Link>
+        <nav aria-label="주요 메뉴">
+          <Link to="/progress">진도</Link>
+          <Link to="/garage">차고</Link>
+          <Link to="/settings">설정</Link>
+        </nav>
+      </header>
+      <main>
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
+function ErrorPage() {
+  const e = useRouteError() as { status?: number } | undefined;
+  return (
+    <div className="card">
+      <h1>{e?.status === 404 ? '길을 잃었어요' : '문제가 생겼어요'}</h1>
+      <p>
+        <Link to="/">처음 화면으로 돌아가기</Link>
+      </p>
+    </div>
+  );
+}
+
+const router = createBrowserRouter(
+  [
+    {
+      path: '/',
+      element: <Shell />,
+      errorElement: <ErrorPage />,
+      children: [
+        { index: true, element: <HomePage /> },
+        { path: 'play/zone/:zoneId', element: <PlayPage mode="zone" /> },
+        { path: 'play/bank', element: <PlayPage mode="bank" /> },
+        { path: 'play/review', element: <PlayPage mode="review" /> },
+        { path: 'exam', element: <ExamPage /> },
+        { path: 'exam/:examId', element: <ExamPage /> },
+        { path: 'progress', element: <ProgressPage /> },
+        { path: 'garage', element: <GaragePage /> },
+        { path: 'settings', element: <SettingsPage /> },
+        { path: 'about', element: <AboutPage /> },
+        { path: '*', element: <ErrorPage /> },
+      ],
+    },
+  ],
+  { basename: BASENAME },
+);
 
 export function App() {
-  return (
-    <SettingsProvider>
-      <RouterProvider router={router} />
-    </SettingsProvider>
-  );
+  return <RouterProvider router={router} />;
 }

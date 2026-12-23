@@ -1,0 +1,293 @@
+// Storage for 부릉면허. PgRepo talks to Heroku Postgres (DATABASE_URL, tables license_*);
+// MemoryRepo is used when DATABASE_URL is absent (local dev, tests). Same async API.
+import { migrate } from './migrations.js';
+
+const clone = (v) => (v == null ? v : structuredClone(v));
+const ms = (d) => (d == null ? null : new Date(d).getTime());
+
+export class MemoryRepo {
+  constructor() {
+    this.label = 'memory';
+    this.learners = new Map();
+    this.byToken = new Map();
+    this.sessions = new Map();
+    this.attempts = new Map(); // learnerId -> Map(eventId -> attempt)
+    this.progress = new Map(); // learnerId -> Map(conceptId -> row)
+    this.exams = new Map();
+    this.reports = [];
+  }
+  async migrate() {
+    return [];
+  }
+  async ping() {
+    return true;
+  }
+  async createLearner(l) {
+    const row = { ...l, createdAt: Date.now() };
+    this.learners.set(l.id, row);
+    this.byToken.set(l.tokenHash, l.id);
+    return clone(row);
+  }
+  async findLearnerByTokenHash(hash) {
+    const id = this.byToken.get(hash);
+    return id ? clone(this.learners.get(id)) : null;
+  }
+  async updateLearner(id, patch) {
+    const row = this.learners.get(id);
+    if (!row) return null;
+    Object.assign(row, patch);
+    return clone(row);
+  }
+  async createSession(s) {
+    this.sessions.set(s.id, clone(s));
+    return clone(s);
+  }
+  async getSession(id) {
+    return clone(this.sessions.get(id) ?? null);
+  }
+  async saveSession(s) {
+    this.sessions.set(s.id, clone({ ...s, updatedAt: Date.now() }));
+  }
+  /** Inserts unless (learnerId, eventId) exists; returns the stored attempt either way. */
+  async insertAttempt(a) {
+    let m = this.attempts.get(a.learnerId);
+    if (!m) this.attempts.set(a.learnerId, (m = new Map()));
+    const prev = m.get(a.eventId);
+    if (prev) return { inserted: false, attempt: clone(prev) };
+    m.set(a.eventId, clone(a));
+    return { inserted: true, attempt: clone(a) };
+  }
+  async listAttempts(learnerId) {
+    return [...(this.attempts.get(learnerId)?.values() ?? [])].sort((x, y) => x.createdAt - y.createdAt).map(clone);
+  }
+  async getProgress(learnerId) {
+    return [...(this.progress.get(learnerId)?.values() ?? [])].map(clone);
+  }
+  async saveProgress(learnerId, row) {
+    let m = this.progress.get(learnerId);
+    if (!m) this.progress.set(learnerId, (m = new Map()));
+    m.set(row.conceptId, clone(row));
+  }
+  async createExam(e) {
+    this.exams.set(e.id, clone(e));
+    return clone(e);
+  }
+  async getExam(id) {
+    return clone(this.exams.get(id) ?? null);
+  }
+  async findActiveExam(learnerId, now) {
+    for (const e of this.exams.values()) if (e.learnerId === learnerId && !e.submittedAt && e.expiresAt > now) return clone(e);
+    return null;
+  }
+  async listExams(learnerId) {
+    return [...this.exams.values()].filter((e) => e.learnerId === learnerId).sort((a, b) => b.startedAt - a.startedAt).map(clone);
+  }
+  /** Saves one answer only while the exam is open (before expiry, not submitted). */
+  async setExamAnswer(id, itemId, choiceIds, now) {
+    const e = this.exams.get(id);
+    if (!e || e.submittedAt || e.expiresAt <= now) return false;
+    e.answers[itemId] = [...choiceIds];
+    return true;
+  }
+  /** Finalizes once; a second call returns the stored result. */
+  async finalizeExam(id, submittedAt, result) {
+    const e = this.exams.get(id);
+    if (!e) return null;
+    if (!e.submittedAt) {
+      e.submittedAt = submittedAt;
+      e.result = clone(result);
+    }
+    return clone(e);
+  }
+  async insertReport(r) {
+    this.reports.push(clone(r));
+  }
+}
+
+export class PgRepo {
+  /** @param {{ query: (text: string, params?: unknown[]) => Promise<{ rows: any[] }> }} db */
+  constructor(db, label = 'postgres') {
+    this.db = db;
+    this.label = label;
+  }
+  async migrate() {
+    return migrate(this.db);
+  }
+  async ping() {
+    await this.db.query('SELECT 1');
+    return true;
+  }
+  async createLearner(l) {
+    await this.db.query(`INSERT INTO license_learners (id, token_hash, license_type) VALUES ($1, $2, $3)`, [l.id, l.tokenHash, l.licenseType]);
+    return { ...l, createdAt: Date.now() };
+  }
+  async findLearnerByTokenHash(hash) {
+    const r = await this.db.query(
+      `UPDATE license_learners SET last_seen_at = now() WHERE token_hash = $1 RETURNING id, token_hash, license_type, created_at`,
+      [hash],
+    );
+    const row = r.rows[0];
+    return row ? { id: row.id, tokenHash: row.token_hash, licenseType: row.license_type, createdAt: ms(row.created_at) } : null;
+  }
+  async updateLearner(id, patch) {
+    const r = await this.db.query(`UPDATE license_learners SET license_type = COALESCE($2, license_type) WHERE id = $1 RETURNING id, license_type`, [id, patch.licenseType ?? null]);
+    return r.rows[0] ? { id, licenseType: r.rows[0].license_type } : null;
+  }
+  #session(row) {
+    return {
+      id: row.id,
+      learnerId: row.learner_id,
+      mode: row.mode,
+      zoneId: row.zone_id,
+      contentVersion: row.content_version,
+      status: row.status,
+      targetCount: row.target_count,
+      activeSeconds: row.active_seconds,
+      data: row.data,
+      createdAt: ms(row.created_at),
+      updatedAt: ms(row.updated_at),
+    };
+  }
+  async createSession(s) {
+    await this.db.query(
+      `INSERT INTO license_sessions (id, learner_id, mode, zone_id, content_version, status, target_count, active_seconds, data)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb)`,
+      [s.id, s.learnerId, s.mode, s.zoneId ?? null, s.contentVersion, s.status, s.targetCount, s.activeSeconds, JSON.stringify(s.data)],
+    );
+    return s;
+  }
+  async getSession(id) {
+    const r = await this.db.query(`SELECT * FROM license_sessions WHERE id = $1`, [id]);
+    return r.rows[0] ? this.#session(r.rows[0]) : null;
+  }
+  async saveSession(s) {
+    await this.db.query(`UPDATE license_sessions SET status = $2, active_seconds = $3, data = $4::jsonb, updated_at = now() WHERE id = $1`, [
+      s.id,
+      s.status,
+      s.activeSeconds,
+      JSON.stringify(s.data),
+    ]);
+  }
+  #attempt(row) {
+    return {
+      learnerId: row.learner_id,
+      eventId: row.event_id,
+      sessionId: row.session_id,
+      itemKind: row.item_kind,
+      itemId: row.item_id,
+      itemRevision: row.item_revision,
+      familyId: row.family_id,
+      answers: row.answers,
+      result: row.result,
+      correct: row.correct,
+      hintUsed: row.hint_used,
+      certainty: row.certainty,
+      afterWrong: row.after_wrong,
+      activeMs: row.active_ms,
+      createdAt: ms(row.created_at),
+    };
+  }
+  async insertAttempt(a) {
+    const r = await this.db.query(
+      `INSERT INTO license_attempts (learner_id, event_id, session_id, item_kind, item_id, item_revision, family_id, answers, result, correct, hint_used, certainty, after_wrong, active_ms, created_at)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9::jsonb,$10,$11,$12,$13,$14, to_timestamp($15 / 1000.0))
+       ON CONFLICT (learner_id, event_id) DO NOTHING RETURNING *`,
+      [a.learnerId, a.eventId, a.sessionId, a.itemKind, a.itemId, a.itemRevision, a.familyId, JSON.stringify(a.answers), JSON.stringify(a.result), a.correct, a.hintUsed, a.certainty, a.afterWrong, a.activeMs, a.createdAt],
+    );
+    if (r.rows[0]) return { inserted: true, attempt: this.#attempt(r.rows[0]) };
+    const prev = await this.db.query(`SELECT * FROM license_attempts WHERE learner_id = $1 AND event_id = $2`, [a.learnerId, a.eventId]);
+    return { inserted: false, attempt: this.#attempt(prev.rows[0]) };
+  }
+  async listAttempts(learnerId) {
+    const r = await this.db.query(`SELECT * FROM license_attempts WHERE learner_id = $1 ORDER BY created_at ASC LIMIT 20000`, [learnerId]);
+    return r.rows.map((row) => this.#attempt(row));
+  }
+  async getProgress(learnerId) {
+    const r = await this.db.query(`SELECT * FROM license_concept_progress WHERE learner_id = $1`, [learnerId]);
+    return r.rows.map((row) => ({ conceptId: row.concept_id, state: row.state, evidence: row.evidence, nextReviewAt: ms(row.next_review_at), updatedAt: ms(row.updated_at) }));
+  }
+  async saveProgress(learnerId, row) {
+    await this.db.query(
+      `INSERT INTO license_concept_progress (learner_id, concept_id, state, evidence, next_review_at, updated_at)
+       VALUES ($1,$2,$3,$4::jsonb, CASE WHEN $5::bigint IS NULL THEN NULL ELSE to_timestamp($5::bigint / 1000.0) END, now())
+       ON CONFLICT (learner_id, concept_id) DO UPDATE SET state = EXCLUDED.state, evidence = EXCLUDED.evidence, next_review_at = EXCLUDED.next_review_at, updated_at = now()`,
+      [learnerId, row.conceptId, row.state, JSON.stringify(row.evidence), row.nextReviewAt],
+    );
+  }
+  #exam(row) {
+    return {
+      id: row.id,
+      learnerId: row.learner_id,
+      mode: row.mode,
+      blueprintId: row.blueprint_id,
+      contentVersion: row.content_version,
+      startedAt: ms(row.started_at),
+      expiresAt: ms(row.expires_at),
+      submittedAt: ms(row.submitted_at),
+      items: row.items,
+      answers: row.answers ?? {},
+      result: row.result,
+    };
+  }
+  async createExam(e) {
+    await this.db.query(
+      `INSERT INTO license_exams (id, learner_id, mode, blueprint_id, content_version, started_at, expires_at, items, answers)
+       VALUES ($1,$2,$3,$4,$5, to_timestamp($6 / 1000.0), to_timestamp($7 / 1000.0), $8::jsonb, '{}'::jsonb)`,
+      [e.id, e.learnerId, e.mode, e.blueprintId, e.contentVersion, e.startedAt, e.expiresAt, JSON.stringify(e.items)],
+    );
+    return e;
+  }
+  async getExam(id) {
+    const r = await this.db.query(`SELECT * FROM license_exams WHERE id = $1`, [id]);
+    return r.rows[0] ? this.#exam(r.rows[0]) : null;
+  }
+  async findActiveExam(learnerId, now) {
+    const r = await this.db.query(
+      `SELECT * FROM license_exams WHERE learner_id = $1 AND submitted_at IS NULL AND expires_at > to_timestamp($2 / 1000.0) ORDER BY started_at DESC LIMIT 1`,
+      [learnerId, now],
+    );
+    return r.rows[0] ? this.#exam(r.rows[0]) : null;
+  }
+  async listExams(learnerId) {
+    const r = await this.db.query(`SELECT * FROM license_exams WHERE learner_id = $1 ORDER BY started_at DESC LIMIT 20`, [learnerId]);
+    return r.rows.map((row) => this.#exam(row));
+  }
+  async setExamAnswer(id, itemId, choiceIds, now) {
+    const r = await this.db.query(
+      `UPDATE license_exams SET answers = jsonb_set(answers, ARRAY[$2::text], $3::jsonb, true)
+       WHERE id = $1 AND submitted_at IS NULL AND expires_at > to_timestamp($4 / 1000.0) RETURNING id`,
+      [id, itemId, JSON.stringify(choiceIds), now],
+    );
+    return r.rows.length > 0;
+  }
+  async finalizeExam(id, submittedAt, result) {
+    await this.db.query(`UPDATE license_exams SET submitted_at = to_timestamp($2 / 1000.0), result = $3::jsonb WHERE id = $1 AND submitted_at IS NULL`, [
+      id,
+      submittedAt,
+      JSON.stringify(result),
+    ]);
+    return this.getExam(id);
+  }
+  async insertReport(r) {
+    await this.db.query(
+      `INSERT INTO license_content_reports (id, learner_id, item_kind, item_id, item_revision, reason, note) VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+      [r.id, r.learnerId ?? null, r.itemKind, r.itemId, r.itemRevision, r.reason, r.note ?? null],
+    );
+  }
+}
+
+/**
+ * Build the repo from the environment. Never logs or exposes the connection string.
+ * TLS: Heroku Postgres presents a certificate the pg client cannot chain, so only this pool
+ * uses rejectUnauthorized:false (same as the previous server); nothing disables TLS globally.
+ */
+export async function repoFromEnv(env = process.env) {
+  if (!env.DATABASE_URL) return new MemoryRepo();
+  const { default: pg } = await import('pg');
+  const local = /@(localhost|127\.0\.0\.1)[:/]/.test(env.DATABASE_URL);
+  const pool = new pg.Pool({ connectionString: env.DATABASE_URL, ssl: local ? false : { rejectUnauthorized: false }, max: 5 });
+  pool.on('error', (e) => console.error('pg pool error:', e.message));
+  const repo = new PgRepo(pool);
+  repo.close = () => pool.end();
+  return repo;
+}

@@ -1,21 +1,38 @@
-// Heroku entry (Procfile: `web: node server.js`). Runtime deps only: express, pg, zod.
+// Heroku entry (Procfile `web: node server.js`). Runtime deps only: express, pg.
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApp } from './server/app.js';
-import { storeFromEnv } from './server/store.js';
+import { repoFromEnv } from './server/modules/license/repo.js';
+import { loadContent } from './server/modules/license/content.js';
+import { createService } from './server/modules/license/service.js';
 
 const root = resolve(fileURLToPath(new URL('.', import.meta.url)), process.env.STATIC_DIR || 'dist');
 const port = Number(process.env.PORT) || 3000;
+const enabled = !/^(0|false|off|no)$/i.test(String(process.env.LICENSE_GAME_ENABLED ?? 'true'));
 
-const store = await storeFromEnv();
-if (store) {
+const content = loadContent();
+const repo = await repoFromEnv();
+if (repo.label === 'postgres' && process.env.MIGRATE_ON_START !== '0') {
+  // release phase runs `npm run db:migrate`; this idempotent re-check covers a missed release
   try {
-    await store.migrate(); // idempotent: CREATE TABLE IF NOT EXISTS
+    await repo.migrate();
   } catch (e) {
-    // The app itself is static and offline-first; keep serving even if the DB is unreachable.
-    console.error('sync store migration failed:', e instanceof Error ? e.message : e);
+    console.error('license migration check failed:', e instanceof Error ? e.message : e);
   }
 }
-createApp({ staticRoot: root, store }).listen(port, () => {
-  console.log(`SpeakQuest listening on :${port} (sync: ${store ? store.label : 'disabled'})`);
+const service = createService({ repo, content });
+const server = createApp({ staticRoot: root, service, repo, enabled }).listen(port, '0.0.0.0', () => {
+  console.log(`부릉면허 listening on :${port} (store: ${repo.label}, scenarios: ${content.scenarios.length}, bank usable: ${content.usableBank.length}, enabled: ${enabled})`);
+});
+
+// SIGTERM: stop accepting, finish in-flight requests, close the DB pool (guide §17)
+process.on('SIGTERM', () => {
+  server.close(async () => {
+    try {
+      await repo.close?.();
+    } finally {
+      process.exit(0);
+    }
+  });
+  setTimeout(() => process.exit(0), 9000).unref();
 });
