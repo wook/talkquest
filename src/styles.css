@@ -148,3 +148,10 @@ main { padding-top: 10px; }
 
 .reduced-motion *, .reduced-motion *::before, .reduced-motion *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.steps { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.85rem; }
+.steps li { padding: 4px 10px; border-radius: 999px; background: #f3eadc; color: var(--muted); }
+.steps li.on { background: #ffe0d6; color: var(--ink); font-weight: 700; }
+.howto li { margin: 6px 0; }
+.card-list { list-style: none; padding: 0; margin: 0; }
+.card-list li { margin: 8px 0; }
+.points li { margin: 6px 0; }

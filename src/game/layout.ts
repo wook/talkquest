@@ -63,6 +63,10 @@ export interface SceneModel {
   /** full route if it proceeds */
   egoRoute: Pt[];
   buildings: { x: number; y: number; w: number; h: number; color: number; roof: number }[];
+  /** pre_drive: 차 안 좌석 그림 */
+  cabin?: RoadState['cabin'];
+  rain: boolean;
+  night: boolean;
 }
 
 const SIDE_BUILDINGS = (rightX: number) => [
@@ -109,6 +113,8 @@ export function buildScene(s: RoadState): SceneModel {
     egoStop: { x: 200, y: 232 },
     egoRoute: [],
     buildings: BUILDINGS,
+    rain: s.conditions.weather === 'rain',
+    night: s.conditions.time === 'night',
   };
 
   const intersection = s.templateId === 'signal_intersection' || s.templateId === 'unsignal_intersection';
@@ -138,6 +144,15 @@ export function buildScene(s: RoadState): SceneModel {
     m.ego = { id: 'ego', type: 'car', x: 265, y: 240, heading: 0 };
     m.egoStop = { x: 265, y: 200 };
     m.egoRoute = [{ x: 265, y: 240 }, { x: 265, y: 190 }, { x: 240, y: 150 }, { x: 215, y: 120 }, { x: 215, y: -40 }];
+  } else if (s.templateId === 'pre_drive') {
+    // parked at the right edge of a two-way road; the cabin panel on the left shows the seats
+    m.roads.push({ x: 120, y: 0, w: 140, h: H });
+    m.buildings = [{ x: 276, y: 20, w: 76, h: 90, color: 0xfff9c4, roof: 0x81c784 }, { x: 276, y: 190, w: 76, h: 90, color: 0xb3e5fc, roof: 0x4fc3f7 }];
+    m.laneLines.push({ x1: 190, y1: 0, x2: 190, y2: H, style: 'center' });
+    m.ego = { id: 'ego', type: 'car', x: 246, y: 170, heading: 0 };
+    m.egoStop = { x: 246, y: 170 };
+    m.egoRoute = [{ x: 246, y: 170 }, { x: 236, y: 120 }, { x: 226, y: -40 }];
+    m.cabin = s.cabin;
   } else {
     // straight road (일반 도로 / 보호구역): two lanes each way, center line at x=180
     m.roads.push({ x: 100, y: 0, w: 160, h: H });
@@ -193,6 +208,9 @@ export function buildScene(s: RoadState): SceneModel {
     let a: Actor;
     const type = v.kind === 'ambulance' ? 'ambulance' : v.kind === 'bus' ? 'bus' : v.kind === 'truck' ? 'truck' : v.kind === 'bike' ? 'bike' : 'car';
     if (v.state === 'queued_beyond') a = { id: v.id, type, x: 200, y: 64 - i * 44, heading: 0 };
+    else if (v.state === 'close_ahead') a = { id: v.id, type, x: m.ego.x, y: m.ego.y - 40, heading: 0, path: [{ x: m.ego.x, y: m.ego.y - 40 }, { x: m.ego.x, y: -60 }] };
+    else if (v.state === 'far_ahead') a = { id: v.id, type, x: m.ego.x, y: 40, heading: 0, path: [{ x: m.ego.x, y: 40 }, { x: m.ego.x, y: -60 }] };
+    else if (s.templateId === 'pre_drive' && v.from === 'behind') a = { id: v.id, type, x: 216, y: 270, heading: 0, path: [{ x: 216, y: 270 }, { x: 216, y: -60 }] };
     else if (v.state === 'adjacent_lane') a = { id: v.id, type, x: 215, y: m.ego.y - 4, heading: 0, path: [{ x: 215, y: m.ego.y - 4 }, { x: 215, y: -60 }] };
     else if (v.state === 'gap_available') a = { id: v.id, type, x: 165, y: 70, heading: 0, path: [{ x: 165, y: 70 }, { x: 165, y: -60 }] };
     else if (v.from === 'behind') a = { id: v.id, type, x: m.ego.x, y: m.ego.y + 56, heading: 0, path: [{ x: m.ego.x, y: m.ego.y + 56 }, { x: m.ego.x - 40, y: 150 }, { x: m.ego.x - 40, y: -60 }] };
@@ -221,7 +239,13 @@ export function buildScene(s: RoadState): SceneModel {
 export function egoMotion(m: SceneModel, action: ActionId | 'unknown', safe: boolean): { path: Pt[]; pauseAt?: number; freeze: boolean } {
   const route = m.egoRoute;
   const toStop = [route[0]!, m.egoStop];
+  if (m.template === 'pre_drive' && (action === 'stop_and_wait' || action === 'fasten_seatbelts' || (m.cabin?.purpose === 'exit' && action !== 'unknown')))
+    return { path: [route[0]!, route[0]!], freeze: !safe };
   switch (action) {
+    case 'slow_down':
+      return { path: [route[0]!, { x: m.ego.x, y: m.ego.y - 24 }], freeze: !safe };
+    case 'fasten_seatbelts':
+      return { path: [route[0]!, route[0]!], freeze: false };
     case 'stop_and_wait':
     case 'avoid_intersection_stop':
       return { path: toStop, freeze: false };

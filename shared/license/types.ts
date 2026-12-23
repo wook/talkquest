@@ -18,7 +18,9 @@ export type TemplateId =
   | 'straight_road'
   | 'roundabout'
   | 'school_zone'
-  | 'highway_merge';
+  | 'highway_merge'
+  /** 출발 전·정차 후: 차 안(좌석·안전띠)과 문 열기 판단 */
+  | 'pre_drive';
 
 export type Approach = 'S' | 'N' | 'E' | 'W';
 export type Intent = 'straight' | 'right' | 'left' | 'lane_change_left' | 'merge' | 'enter_roundabout';
@@ -42,13 +44,28 @@ export interface OtherVehicle {
   /** relative to the ego car: which leg the vehicle comes from */
   from: 'ahead' | 'left' | 'right' | 'behind' | 'mainline';
   intent: 'straight' | 'right' | 'left' | 'circulating' | 'through';
-  state: 'in_intersection' | 'arriving_same_time' | 'approaching' | 'queued_beyond' | 'adjacent_lane' | 'gap_available';
+  /** close_ahead / far_ahead = 같은 차로 앞차 (안전거리 판단) */
+  state: 'in_intersection' | 'arriving_same_time' | 'approaching' | 'queued_beyond' | 'adjacent_lane' | 'gap_available' | 'close_ahead' | 'far_ahead';
   sirenOn?: boolean;
 }
 
 export interface Sign {
   kind: 'stop' | 'yield' | 'school_zone' | 'speed_limit' | 'roundabout' | 'no_lane_change';
   value?: number;
+}
+
+export interface Occupant {
+  seat: 'driver' | 'front' | 'rear_left' | 'rear_right';
+  kind: 'adult' | 'infant';
+  belted: boolean;
+  /** 영유아: 유아보호용 장구 장착 여부 */
+  childSeat?: boolean;
+}
+
+export interface Cabin {
+  /** depart = 출발하려는 순간, exit = 정차 후 문을 열고 내리려는 순간 */
+  purpose: 'depart' | 'exit';
+  occupants: Occupant[];
 }
 
 export interface RoadState {
@@ -79,6 +96,8 @@ export interface RoadState {
   zone: 'none' | 'school';
   conditions: { weather: 'clear' | 'rain'; time: 'day' | 'night' };
   nearIntersection: boolean;
+  /** pre_drive only */
+  cabin?: Cabin;
 }
 
 /** Abstract decision a rule produces. Scenario choices are tagged with one of these. */
@@ -92,6 +111,8 @@ export type ActionId =
   | 'avoid_intersection_stop' // 교차로를 피하여 일시정지
   | 'keep_lane' // 차로 유지 (진로 변경 안 함)
   | 'change_lane_with_signal' // 방향지시등 후 안전 확인하고 진로 변경
+  | 'fasten_seatbelts' // 출발 전 모든 좌석 안전띠(영유아는 보호용 장구) 먼저
+  | 'slow_down' // 속도를 줄인다 (안전거리·제한속도·악천후 감속)
   | 'speed_through' // 속도를 높여 통과 (항상 오답 계열)
   | 'horn_and_go'; // 경적 후 진행 (항상 오답 계열)
 
@@ -149,8 +170,28 @@ export interface Scenario {
   answers: AnswerKey[];
   outcome: { correct: string; unsafe: string };
   sourceRefs: string[];
-  review: { factualStatus: 'draft_needs_legal_review' | 'reviewed'; rightsStatus: 'own_content'; label: '개발용 예시' };
+  review: { factualStatus: 'draft_needs_legal_review' | 'ai_first_check_needs_expert' | 'reviewed'; rightsStatus: 'own_content'; label: '개발용 예시' };
+  /** 법령 대조 기록 (AI 1차 대조 · 사람 전문가 검수 아님) */
+  legalReview?: LegalReview;
   status: 'published' | 'withdrawn';
+  /** withdrawn 사유 (예: 자료 점검 중) */
+  withdrawnReason?: string;
+}
+
+export interface LegalRef {
+  sourceId: string;
+  /** 조·항·호 또는 별표 위치 */
+  article: string;
+  /** 대조한 원문 핵심 구절 (요약 금지, 원문 일부) */
+  quote: string;
+}
+
+export interface LegalReview {
+  status: 'ai_first_check_done' | 'unverifiable';
+  checkedAt: string;
+  checkedBy: 'AI 1차 대조';
+  refs: LegalRef[];
+  note?: string;
 }
 
 export interface Concept {
@@ -182,6 +223,42 @@ export interface Zone {
   summary: string;
   decisionBudget: number;
   status: 'playable' | 'coming_soon' | 'review' | 'assessment';
+  /** 출발과 진단: 면허 선택·튜토리얼·진단이 있는 구간 */
+  kind?: 'start' | 'drive';
+}
+
+/** 핵심 카드 / 이론 도감: 법령 근거와 공식 문항 개념 태그로 연결 */
+export interface TheoryCard {
+  id: string;
+  domain: string;
+  title: string;
+  points: string[];
+  /** 근거 출처 (pack.sources) */
+  sourceRefs: string[];
+  /** 공식 문제은행 conceptIds 와 연결 */
+  bankConceptIds: string[];
+  /** 같은 개념의 자체 장면 (pack.concepts) */
+  conceptIds: string[];
+  core: boolean;
+}
+
+export interface DiagnosisChoice {
+  id: string;
+  text: string;
+  action: ActionId;
+  /** 이 보기를 고르면 드러나는 오개념 */
+  misconceptionId?: string;
+}
+
+/** 출발과 진단의 초기 오개념 진단 문항: 실제 장면의 RoadState 에 연결해 규칙 엔진으로 검사 */
+export interface DiagnosisQuestion {
+  id: string;
+  basedOn: string;
+  prompt: string;
+  choices: DiagnosisChoice[];
+  correctChoiceId: string;
+  explanation: string;
+  conceptIds: string[];
 }
 
 export interface ExamBlueprint {
@@ -208,6 +285,8 @@ export interface ContentPack {
   sources: Source[];
   zones: Zone[];
   scenarios: Scenario[];
+  cards: TheoryCard[];
+  diagnosis: DiagnosisQuestion[];
   blueprint: ExamBlueprint;
 }
 

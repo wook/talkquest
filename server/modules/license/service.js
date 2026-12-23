@@ -2,7 +2,7 @@
 // recommendation, practice assessment (연습 평가). Answers never leave the server before submission.
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { gradeScenario, sameChoices, checkSelection } from '../../../shared/license/grading.ts';
-import { computeMastery } from '../../../shared/license/mastery.ts';
+import { computeMastery, REVIEW_STEP_LABEL } from '../../../shared/license/mastery.ts';
 import { pickNext, pickVariant } from '../../../shared/license/recommend.ts';
 import { MASTERY_LABEL } from '../../../shared/license/types.ts';
 
@@ -19,12 +19,16 @@ export const PRACTICE_EXAM = { questionCount: 40, durationSeconds: 2400 };
 const BANK_SESSION_TARGET = 10;
 const REVIEW_SESSION_TARGET = 6;
 const MAX_ACTIVE_MS = 5 * 60 * 1000; // idle time beyond this is not counted as study time
+const MAX_HEARTBEAT_MS = 2 * 60 * 1000; // one heartbeat can add at most 2 minutes of active time
+const LEARNING_BUDGET_SECONDS = 80 * 60; // §5: 학습 80분 + 평가 40분
+const DOMAIN_ORDER = ['기본 신호', '보행자 보호', '진로와 우선관계', '회전교차로', '차로와 표지', '속도와 제동', '주정차', '고속도로', '다양한 이용자', '악조건', '운전자 의무', '사고와 차량관리', '면허·행정'];
 
 export const hashToken = (t) => createHash('sha256').update(t).digest('hex');
 const EVENT_ID = /^[A-Za-z0-9_-]{8,80}$/;
 
 export function createService({ repo, content, now = () => Date.now(), random = Math.random }) {
-  const { pack } = content;
+  // content can be swapped in place when an admin publishes a ContentPack, so always read through `content`
+  const P = () => content.pack;
 
   /* ---------------- identity ---------------- */
 
@@ -50,8 +54,10 @@ export function createService({ repo, content, now = () => Date.now(), random = 
 
   async function course(learner) {
     const attempts = learner ? await repo.listAttempts(learner.id) : [];
+    const diagnosis = learner ? await repo.getDiagnosis(learner.id) : null;
+    const time = learner ? await studyTime(learner) : null;
     const doneScenarios = new Set(attempts.filter((a) => a.itemKind === 'scenario').map((a) => a.itemId));
-    const zones = pack.zones
+    const zones = P().zones
       .slice()
       .sort((a, b) => a.order - b.order)
       .map((z) => {
@@ -64,22 +70,133 @@ export function createService({ repo, content, now = () => Date.now(), random = 
         };
       });
     return {
-      contentPack: { id: pack.id, version: pack.version, label: pack.label, status: pack.status, scenarioCount: content.scenarios.length },
+      contentPack: { id: P().id, version: P().version, label: P().label, status: P().status, scenarioCount: content.scenarios.length },
       zones,
       bank: content.bankSummary,
       exam: {
         official: {
-          available: pack.blueprint.blueprintStatus === 'verified',
-          status: pack.blueprint.blueprintStatus,
+          available: P().blueprint.blueprintStatus === 'verified',
+          status: P().blueprint.blueprintStatus,
           reason: '유형별 출제 수·배점·복수 정답 처리 기준을 공식 자료로 아직 확인하지 못해 실전 모의고사는 잠겨 있어요.',
-          questionCount: pack.blueprint.questionCount,
-          durationSeconds: pack.blueprint.durationSeconds,
-          passScore: pack.blueprint.passScore,
+          questionCount: P().blueprint.questionCount,
+          durationSeconds: P().blueprint.durationSeconds,
+          passScore: P().blueprint.passScore,
         },
         practice: { available: content.usableBank.length >= PRACTICE_EXAM.questionCount, ...PRACTICE_EXAM, label: '연습 평가' },
       },
       learner: learner ? { id: learner.id, licenseType: learner.licenseType } : null,
+      diagnosis: {
+        questionCount: (P().diagnosis ?? []).length,
+        done: !!diagnosis,
+        weakConceptIds: diagnosis?.result?.weakConceptIds ?? [],
+        recommendedZoneId: diagnosis?.result?.recommendedZoneId ?? null,
+      },
+      cards: { count: (P().cards ?? []).length },
+      time,
     };
+  }
+
+  /* ---------------- 시간 관리 (§5) ---------------- */
+
+  async function studyTime(learner) {
+    const sessions = await repo.listSessions(learner.id);
+    const activeSeconds = sessions.reduce((n, s) => n + (s.activeSeconds || 0), 0);
+    const first = sessions.length ? Math.min(...sessions.map((s) => s.createdAt || now())) : null;
+    const last = sessions.length ? Math.max(...sessions.map((s) => s.updatedAt || s.createdAt || now())) : null;
+    return {
+      activeSeconds,
+      elapsedSeconds: first ? Math.max(0, Math.round((last - first) / 1000)) : 0,
+      learningBudgetSeconds: LEARNING_BUDGET_SECONDS,
+      note: '학습 시간은 화면을 보고 참여한 시간만 세요. 오래 자리를 비운 시간과 실제 흐른 시간은 따로 보여요.',
+    };
+  }
+
+  async function heartbeat(learner, sessionId, body) {
+    const s = await ownSession(learner, sessionId);
+    const seq = Number(body?.seq);
+    if (!Number.isInteger(seq) || seq < 1 || seq > 1e7) throw new HttpError(400, 'invalid_seq');
+    const ms = Math.max(0, Math.min(MAX_HEARTBEAT_MS, Number(body?.activeMs) || 0));
+    const last = s.data.lastBeatSeq ?? 0;
+    if (seq <= last) return { duplicate: true, session: publicSession(s) };
+    s.data.lastBeatSeq = seq;
+    s.data.activeMs = (s.data.activeMs ?? 0) + ms;
+    s.activeSeconds = Math.round(s.data.activeMs / 1000);
+    await repo.saveSession(s);
+    return { duplicate: false, session: publicSession(s) };
+  }
+
+  /* ---------------- 출발과 진단 (§5) ---------------- */
+
+  function publicDiagnosis() {
+    return (P().diagnosis ?? []).map((d) => {
+      const sc = content.scenarioById.get(d.basedOn);
+      return {
+        id: d.id,
+        prompt: d.prompt,
+        conditionLines: sc ? content.publicScenario.get(sc.id)?.conditionLines ?? [] : [],
+        choices: d.choices.map((c) => ({ id: c.id, text: c.text })),
+      };
+    });
+  }
+
+  async function getDiagnosis(learner) {
+    const saved = await repo.getDiagnosis(learner.id);
+    return { questions: publicDiagnosis(), result: saved?.result ?? null };
+  }
+
+  async function submitDiagnosis(learner, body) {
+    const qs = P().diagnosis ?? [];
+    const answers = body?.answers && typeof body.answers === 'object' && !Array.isArray(body.answers) ? body.answers : null;
+    if (!answers) throw new HttpError(400, 'invalid_answers');
+    const certainty = body?.certainty && typeof body.certainty === 'object' ? body.certainty : {};
+    const results = [];
+    for (const d of qs) {
+      const sel = answers[d.id];
+      if (typeof sel !== 'string' || !d.choices.some((c) => c.id === sel)) throw new HttpError(400, 'invalid_choice', `${d.id}: 답을 골라 주세요.`);
+      const chosen = d.choices.find((c) => c.id === sel);
+      const correct = sel === d.correctChoiceId;
+      results.push({
+        id: d.id,
+        selected: sel,
+        correct,
+        correctChoiceId: d.correctChoiceId,
+        explanation: d.explanation,
+        misconceptionId: correct ? null : (chosen.misconceptionId ?? null),
+        certainty: certainty[d.id] === 'unsure' ? 'unsure' : 'sure',
+        conceptIds: d.conceptIds,
+        basedOn: d.basedOn,
+      });
+    }
+    const wrong = results.filter((r) => !r.correct);
+    const weakConceptIds = [...new Set(wrong.flatMap((r) => r.conceptIds))];
+    const firstWrongZone = wrong.length ? content.scenarioById.get(wrong[0].basedOn)?.zoneId : null;
+    const result = {
+      correct: results.length - wrong.length,
+      total: results.length,
+      items: results,
+      weakConceptIds,
+      weakConcepts: weakConceptIds.map((id) => ({ id, title: content.conceptById.get(id)?.title ?? id })),
+      misconceptionIds: [...new Set(wrong.map((r) => r.misconceptionId).filter(Boolean))],
+      recommendedZoneId: firstWrongZone ?? 'prep',
+      note: '진단은 학습 순서를 정하는 데만 써요. 점수나 합격 가능성이 아니에요.',
+      at: now(),
+    };
+    await repo.saveDiagnosis(learner.id, { answers, result });
+    return result;
+  }
+
+  /* ---------------- 이론 도감 (§5) ---------------- */
+
+  function cards() {
+    const bankCount = (ids) => content.usableBank.filter((i) => i.conceptIds.some((c) => ids.includes(c))).length;
+    const list = (P().cards ?? []).map((c) => ({
+      ...c,
+      bankCount: bankCount(c.bankConceptIds),
+      scenarioCount: content.scenarios.filter((s) => s.conceptIds.some((k) => c.conceptIds.includes(k))).length,
+      sources: c.sourceRefs.map((id) => sourceRef(id)),
+    }));
+    const domains = DOMAIN_ORDER.filter((d) => list.some((c) => c.domain === d)).map((d) => ({ domain: d, cards: list.filter((c) => c.domain === d) }));
+    return { domains, count: list.length, note: '핵심 카드는 법령 원문에서 옮긴 사실만 담았어요. 자세한 문항은 연결된 공식 문제은행 문항으로 풀어 보세요.' };
   }
 
   /* ---------------- learning sessions ---------------- */
@@ -89,7 +206,7 @@ export function createService({ repo, content, now = () => Date.now(), random = 
     let zoneId = null;
     let targetCount;
     if (mode === 'zone') {
-      const zone = pack.zones.find((z) => z.id === body.zoneId);
+      const zone = P().zones.find((z) => z.id === body.zoneId);
       if (!zone) throw new HttpError(404, 'zone_not_found');
       if (zone.status !== 'playable') throw new HttpError(409, 'zone_not_playable', '아직 준비 중인 구간이에요.');
       zoneId = zone.id;
@@ -100,7 +217,12 @@ export function createService({ repo, content, now = () => Date.now(), random = 
     } else if (mode === 'review') {
       targetCount = REVIEW_SESSION_TARGET;
     } else throw new HttpError(400, 'invalid_mode');
-    const conceptFilter = typeof body?.conceptId === 'string' && body.conceptId.length < 60 ? body.conceptId : null;
+    const conceptFilter =
+      typeof body?.conceptId === 'string' && body.conceptId.length < 200
+        ? body.conceptId.split(',').map((c) => c.trim()).filter((c) => /^[a-z0-9_]{1,40}$/.test(c)).slice(0, 6)
+        : null;
+    if (conceptFilter && mode === 'bank' && !content.usableBank.some((i) => i.conceptIds.some((c) => conceptFilter.includes(c))))
+      throw new HttpError(404, 'concept_not_found', '이 개념에 연결된 공식 문항이 없어요.');
     const session = {
       id: randomUUID(),
       learnerId: learner.id,
@@ -129,7 +251,7 @@ export function createService({ repo, content, now = () => Date.now(), random = 
   }
 
   async function learnerContext(learner) {
-    const [attempts, progressRows] = await Promise.all([repo.listAttempts(learner.id), repo.getProgress(learner.id)]);
+    const [attempts, progressRows, diagnosis] = await Promise.all([repo.listAttempts(learner.id), repo.getProgress(learner.id), repo.getDiagnosis(learner.id)]);
     const progress = new Map(progressRows.map((p) => [p.conceptId, p]));
     const attempted = new Set(attempts.map((a) => a.itemId));
     const confidentWrong = new Set();
@@ -137,7 +259,10 @@ export function createService({ repo, content, now = () => Date.now(), random = 
       const sc = content.scenarioById.get(a.itemId);
       if (sc?.misconceptionId) confidentWrong.add(sc.misconceptionId);
     }
-    return { attempts, progress, attempted, confidentWrong };
+    // 초기 진단에서 드러난 오개념·약한 개념이 추천 우선순위의 씨앗이 된다
+    for (const m of diagnosis?.result?.misconceptionIds ?? []) confidentWrong.add(m);
+    const diagnosed = new Set(diagnosis?.result?.weakConceptIds ?? []);
+    return { attempts, progress, attempted, confidentWrong, diagnosed };
   }
 
   function serve(item) {
@@ -169,17 +294,19 @@ export function createService({ repo, content, now = () => Date.now(), random = 
       const v = pickVariant(content.scenarios, base, ctx.attempted);
       if (!v) throw new HttpError(404, 'no_variant');
       pick = { kind: 'scenario', id: v.id, revision: v.revision, familyId: v.familyId, retryOf: base.id };
+    } else if (s.mode === 'zone' && (pick = dueReview(s, ctx))) {
+      // 약점 정비소 예약 복습(+5/+20/+60분)이 돌아오면 구간 중간에 끼워 넣는다
     } else if (s.mode === 'zone') {
       const servedIds = new Set(s.data.served.map((x) => x.id));
       const candidates = content.scenarios.filter((sc) => sc.zoneId === s.zoneId && !servedIds.has(sc.id));
-      const chosen = pickNext(candidates, { now: now(), progress: ctx.progress, attempted: ctx.attempted, recentFamilies: s.data.recentFamilies, confidentWrong: ctx.confidentWrong });
+      const chosen = pickNext(candidates, { now: now(), progress: ctx.progress, attempted: ctx.attempted, recentFamilies: s.data.recentFamilies, confidentWrong: ctx.confidentWrong, diagnosed: ctx.diagnosed });
       if (chosen) pick = { kind: 'scenario', id: chosen.id, revision: chosen.revision, familyId: chosen.familyId };
     } else if (s.mode === 'bank') {
       pick = pickBank(s, ctx, false);
     } else if (s.mode === 'review') {
       const servedIds = new Set(s.data.served.map((x) => x.id));
       const weak = content.scenarios.filter((sc) => !servedIds.has(sc.id) && sc.conceptIds.some((c) => ['recheck', 'practicing', 'new'].includes(ctx.progress.get(c)?.state ?? '')));
-      const chosen = pickNext(weak, { now: now(), progress: ctx.progress, attempted: ctx.attempted, recentFamilies: s.data.recentFamilies, confidentWrong: ctx.confidentWrong });
+      const chosen = pickNext(weak, { now: now(), progress: ctx.progress, attempted: ctx.attempted, recentFamilies: s.data.recentFamilies, confidentWrong: ctx.confidentWrong, diagnosed: ctx.diagnosed });
       if (chosen && (ctx.progress.size > 0)) pick = { kind: 'scenario', id: chosen.id, revision: chosen.revision, familyId: chosen.familyId };
       else pick = pickBank(s, ctx, true);
     }
@@ -189,12 +316,36 @@ export function createService({ repo, content, now = () => Date.now(), random = 
       return { session: publicSession(s), done: true, summary: await sessionSummary(learner, s) };
     }
     pick.servedAt = now();
+    if (pick.review) s.data.lastReviewAt = s.data.served.length;
     pick.answered = false;
     s.data.current = pick;
     s.data.served.push({ kind: pick.kind, id: pick.id });
     s.data.recentFamilies = [...s.data.recentFamilies, pick.familyId].slice(-5);
     await repo.saveSession(s);
-    return { session: publicSession(s), done: false, ...serve(pick), retryOf: pick.retryOf ?? null };
+    return { session: publicSession(s), done: false, ...serve(pick), retryOf: pick.retryOf ?? null, reviewDue: pick.review ?? null };
+  }
+
+  /** A concept whose 복습 시각 has come: serve a scene of it this learner has not seen in this session (at most every 3rd item). */
+  function dueReview(s, ctx) {
+    if (s.data.lastReviewAt != null && s.data.served.length - s.data.lastReviewAt < 3) return null;
+    const t = now();
+    const due = [...ctx.progress.values()]
+      .filter((p) => p.nextReviewAt != null && p.nextReviewAt <= t && p.state !== 'new')
+      .sort((a, b) => a.nextReviewAt - b.nextReviewAt);
+    const servedIds = new Set(s.data.served.map((x) => x.id));
+    for (const p of due) {
+      const cands = content.scenarios.filter((sc) => sc.conceptIds.includes(p.conceptId) && !servedIds.has(sc.id));
+      const chosen = pickNext(cands, { now: t, progress: ctx.progress, attempted: ctx.attempted, recentFamilies: s.data.recentFamilies, confidentWrong: ctx.confidentWrong, diagnosed: ctx.diagnosed });
+      if (chosen)
+        return {
+          kind: 'scenario',
+          id: chosen.id,
+          revision: chosen.revision,
+          familyId: chosen.familyId,
+          review: { conceptId: p.conceptId, title: content.conceptById.get(p.conceptId)?.title ?? p.conceptId, step: REVIEW_STEP_LABEL[p.state] },
+        };
+    }
+    return null;
   }
 
   function pickBank(s, ctx, wrongOnly) {
@@ -202,7 +353,8 @@ export function createService({ repo, content, now = () => Date.now(), random = 
     const lastByItem = new Map();
     for (const a of ctx.attempts) if (a.itemKind === 'bank') lastByItem.set(a.itemId, a.correct);
     let pool = content.usableBank.filter((i) => !servedIds.has(i.id));
-    if (s.data.conceptFilter) pool = pool.filter((i) => i.conceptIds.includes(s.data.conceptFilter));
+    const cf = s.data.conceptFilter ? [].concat(s.data.conceptFilter) : null;
+    if (cf?.length) pool = pool.filter((i) => i.conceptIds.some((c) => cf.includes(c)));
     if (wrongOnly) pool = pool.filter((i) => lastByItem.get(i.id) === false);
     else {
       const fresh = pool.filter((i) => !lastByItem.has(i.id));
@@ -313,7 +465,8 @@ export function createService({ repo, content, now = () => Date.now(), random = 
     if (itemKind === 'scenario') mastery = await updateMastery(learner, content.scenarioById.get(itemId), result, { hintUsed, afterWrong, certainty, at: t });
     if (s.data.current?.id === itemId) s.data.current.answered = true;
     s.data.answered += 1;
-    s.activeSeconds += Math.round(activeMs / 1000);
+    // active time comes from heartbeats (화면 활성 시간); sessions without any heartbeat fall back to answer time
+    if (!s.data.lastBeatSeq) s.activeSeconds += Math.round(activeMs / 1000);
     await repo.saveSession(s);
     return { duplicate: false, result, session: publicSession(s), mastery };
   }
@@ -351,15 +504,23 @@ export function createService({ repo, content, now = () => Date.now(), random = 
   async function progress(learner) {
     const [rows, attempts, exams] = await Promise.all([repo.getProgress(learner.id), repo.listAttempts(learner.id), repo.listExams(learner.id)]);
     const byId = new Map(rows.map((r) => [r.conceptId, r]));
-    const concepts = pack.concepts.map((c) => {
+    const concepts = P().concepts.map((c) => {
       const r = byId.get(c.id);
       return { id: c.id, title: c.title, domain: c.domain, criticalSafety: c.criticalSafety, summary: c.summary, state: r?.state ?? null, label: r ? MASTERY_LABEL[r.state] : '아직 안 만남', nextReviewAt: r?.nextReviewAt ?? null };
     });
     const bankAttempts = attempts.filter((a) => a.itemKind === 'bank');
     const lastBank = new Map();
     for (const a of bankAttempts) lastBank.set(a.itemId, a.correct);
-    const activeSeconds = Math.round(attempts.reduce((n, a) => n + (a.activeMs || 0), 0) / 1000);
+    const time = await studyTime(learner);
+    const activeSeconds = time.activeSeconds;
+    const t = now();
+    const schedule = rows
+      .filter((r) => r.nextReviewAt != null && r.state !== 'new')
+      .sort((a, b) => a.nextReviewAt - b.nextReviewAt)
+      .map((r) => ({ conceptId: r.conceptId, title: content.conceptById.get(r.conceptId)?.title ?? r.conceptId, state: r.state, label: MASTERY_LABEL[r.state], step: REVIEW_STEP_LABEL[r.state], dueAt: r.nextReviewAt, dueInSeconds: Math.max(0, Math.round((r.nextReviewAt - t) / 1000)) }));
     return {
+      time,
+      schedule,
       concepts,
       bank: { answered: lastBank.size, correctNow: [...lastBank.values()].filter(Boolean).length, toReview: [...lastBank.values()].filter((v) => !v).length, totalUsable: content.usableBank.length },
       scenarios: { answered: new Set(attempts.filter((a) => a.itemKind === 'scenario').map((a) => a.itemId)).size, total: content.scenarios.length },
@@ -374,7 +535,7 @@ export function createService({ repo, content, now = () => Date.now(), random = 
   async function startExam(learner, body) {
     const mode = body?.mode ?? 'practice';
     if (mode === 'official') {
-      if (pack.blueprint.blueprintStatus !== 'verified')
+      if (P().blueprint.blueprintStatus !== 'verified')
         throw new HttpError(409, 'blueprint_unverified', '실전 모의고사는 유형별 출제 수와 배점이 공식 자료로 확인된 뒤에 열려요. 지금은 연습 평가를 이용해 주세요.');
     }
     if (mode !== 'practice' && mode !== 'official') throw new HttpError(400, 'invalid_mode');
@@ -508,7 +669,7 @@ export function createService({ repo, content, now = () => Date.now(), random = 
         v.correct += p.correct ? 1 : 0;
         byConcept.set(c, v);
       }
-    const critical = new Set(pack.concepts.filter((c) => c.criticalSafety).map((c) => c.id));
+    const critical = new Set(P().concepts.filter((c) => c.criticalSafety).map((c) => c.id));
     const result = {
       correct,
       total,
@@ -539,5 +700,5 @@ export function createService({ repo, content, now = () => Date.now(), random = 
     return { ok: true };
   }
 
-  return { createGuest, authenticate, setLicenseType, course, createLearningSession, next, attempt, progress, startExam, getExam, answerExam, submitExam, report };
+  return { createGuest, authenticate, setLicenseType, course, createLearningSession, next, attempt, heartbeat, progress, getDiagnosis, submitDiagnosis, cards, startExam, getExam, answerExam, submitExam, report };
 }

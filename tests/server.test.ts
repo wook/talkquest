@@ -99,6 +99,86 @@ for (const kind of ['memory', 'pglite'] as const) {
       expect(r.json.learner.licenseType).toBe('KR_CLASS_1_ORDINARY');
     });
 
+    it('every zone of the 120-minute map is playable (no 준비 중)', async () => {
+      const r = await call('GET', '/api/license/v1/course', undefined, token);
+      expect(r.json.zones.some((z: any) => z.status === 'coming_soon')).toBe(false);
+      expect(r.json.zones.find((z: any) => z.id === 'start').playable).toBe(true);
+      expect(r.json.zones.find((z: any) => z.id === 'prep').scenarioCount).toBeGreaterThanOrEqual(6);
+      expect(r.json.diagnosis).toMatchObject({ questionCount: 6, done: false });
+      expect(r.json.cards.count).toBeGreaterThanOrEqual(20);
+    });
+
+    it('diagnosis: questions carry no answers; submission seeds weak concepts and a start zone', async () => {
+      const g = await call('POST', '/api/license/v1/guest-session', {});
+      const tk = g.json.token;
+      const d = await call('GET', '/api/license/v1/diagnosis', undefined, tk);
+      expect(d.json.questions.length).toBe(6);
+      expect(leaks(d.json)).toEqual([]);
+      expect(JSON.stringify(d.json)).not.toContain('misconceptionId');
+      expect((await call('POST', '/api/license/v1/diagnosis', { answers: { 'dx-red-right': 'a' } }, tk)).status).toBe(400);
+      const pk = content.pack.diagnosis;
+      // answer the first question wrong (a misconception), the rest right
+      const answers = Object.fromEntries(pk.map((q: any, i: number) => [q.id, i === 0 ? q.choices.find((c: any) => c.misconceptionId).id : q.correctChoiceId]));
+      const r = await call('POST', '/api/license/v1/diagnosis', { answers }, tk);
+      expect(r.status).toBe(200);
+      expect(r.json.correct).toBe(5);
+      expect(r.json.weakConcepts.map((c: any) => c.id)).toContain('right_turn_red');
+      expect(r.json.recommendedZoneId).toBe('signal');
+      const c = await call('GET', '/api/license/v1/course', undefined, tk);
+      expect(c.json.diagnosis).toMatchObject({ done: true, recommendedZoneId: 'signal' });
+      // the weak concept now outranks others: the first signal scene is a right-turn-on-red one
+      const s = await call('POST', '/api/license/v1/learning-sessions', { mode: 'zone', zoneId: 'signal' }, tk);
+      const n = await call('GET', `/api/license/v1/learning-sessions/${s.json.id}/next`, undefined, tk);
+      expect(n.json.scenario.conceptIds).toContain('right_turn_red');
+    });
+
+    it('heartbeats add active time once per seq and are capped', async () => {
+      const g = await call('POST', '/api/license/v1/guest-session', {});
+      const tk = g.json.token;
+      const s = await call('POST', '/api/license/v1/learning-sessions', { mode: 'zone', zoneId: 'prep' }, tk);
+      const hb = (seq: number, activeMs: number) => call('POST', `/api/license/v1/learning-sessions/${s.json.id}/heartbeat`, { seq, activeMs }, tk);
+      expect((await hb(1, 30_000)).json.session.activeSeconds).toBe(30);
+      expect((await hb(1, 30_000)).json.duplicate).toBe(true);
+      expect((await hb(2, 10 * 60_000)).json.session.activeSeconds).toBe(150); // capped at 2 minutes
+      expect((await hb(0, 1000)).status).toBe(400);
+      const p = await call('GET', '/api/license/v1/progress', undefined, tk);
+      expect(p.json.time.activeSeconds).toBe(150);
+      expect(p.json.time.learningBudgetSeconds).toBe(4800);
+      // someone else's session is a 404
+      expect((await call('POST', `/api/license/v1/learning-sessions/${s.json.id}/heartbeat`, { seq: 3, activeMs: 1 }, token)).status).toBe(404);
+    });
+
+    it('이론 도감 cards are public and link official items; a card concept filter limits bank practice', async () => {
+      const r = await call('GET', '/api/license/v1/cards');
+      expect(r.status).toBe(200);
+      const all = r.json.domains.flatMap((d: any) => d.cards);
+      expect(all.every((c: any) => c.bankCount > 0)).toBe(true);
+      const stop = all.find((c: any) => c.id === 'card-stop-sign');
+      const s = await call('POST', '/api/license/v1/learning-sessions', { mode: 'bank', conceptId: stop.bankConceptIds.join(',') }, token);
+      const n = await call('GET', `/api/license/v1/learning-sessions/${s.json.id}/next`, undefined, token);
+      expect(n.json.item.conceptIds.some((c: string) => stop.bankConceptIds.includes(c))).toBe(true);
+      expect((await call('POST', '/api/license/v1/learning-sessions', { mode: 'bank', conceptId: 'no_such_concept' }, token)).status).toBe(404);
+    });
+
+    it('약점 정비소 scheduling: a wrong answer comes back as a review scene after +5 minutes inside a zone session', async () => {
+      const g = await call('POST', '/api/license/v1/guest-session', {});
+      const tk = g.json.token;
+      const s1 = await call('POST', '/api/license/v1/learning-sessions', { mode: 'zone', zoneId: 'prep' }, tk);
+      const n1 = await call('GET', `/api/license/v1/learning-sessions/${s1.json.id}/next`, undefined, tk);
+      const sc = content.scenarioById.get(n1.json.scenario.id);
+      const aq = sc.questions[0];
+      const wrongId = aq.choices.find((c: any) => !sc.answers[0].correctChoiceIds.includes(c.id)).id;
+      await call('POST', `/api/license/v1/learning-sessions/${s1.json.id}/attempts`, { eventId: 'evt_review_0001', itemKind: 'scenario', itemId: sc.id, answers: { [aq.id]: [wrongId] }, hintUsed: false, certainty: 'sure', activeMs: 1000 }, tk);
+      const p = await call('GET', '/api/license/v1/progress', undefined, tk);
+      expect(p.json.schedule[0]).toMatchObject({ step: '+5분 다시 확인' });
+      expect(p.json.schedule[0].dueInSeconds).toBe(300);
+      clock.t += 6 * 60_000;
+      const s2 = await call('POST', '/api/license/v1/learning-sessions', { mode: 'zone', zoneId: 'signal' }, tk);
+      const n2 = await call('GET', `/api/license/v1/learning-sessions/${s2.json.id}/next`, undefined, tk);
+      expect(n2.json.reviewDue).toMatchObject({ conceptId: sc.conceptIds[0] });
+      expect(n2.json.scenario.conceptIds).toContain(sc.conceptIds[0]);
+    });
+
     it('requires a valid guest token', async () => {
       expect((await call('POST', '/api/license/v1/learning-sessions', { mode: 'zone', zoneId: 'signal' })).status).toBe(401);
       expect((await call('GET', '/api/license/v1/progress', undefined, 'x'.repeat(43))).status).toBe(401);

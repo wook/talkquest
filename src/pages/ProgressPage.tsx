@@ -16,9 +16,23 @@ export function ProgressPage() {
       <p className="small muted">{p.note}</p>
       <section className="card stats">
         <p>
-          학습 시간 약 <strong>{Math.round(p.activeSeconds / 60)}분</strong> · 도로 장면 {p.scenarios.answered}/{p.scenarios.total} · 공식 문항 {p.bank.answered}개 풀이 (다시 볼 문항 {p.bank.toReview}개)
+          학습 시간 약 <strong>{Math.round(p.time.activeSeconds / 60)}분</strong> (실제 흐른 시간 약 {Math.round(p.time.elapsedSeconds / 60)}분) · 도로 장면 {p.scenarios.answered}/{p.scenarios.total} · 공식 문항 {p.bank.answered}개 풀이 (다시 볼 문항 {p.bank.toReview}개)
         </p>
+        <p className="small muted">{p.time.note}</p>
       </section>
+      {p.schedule.length > 0 && (
+        <section className="card" data-testid="review-schedule">
+          <h2>약점 정비소 복습 예약</h2>
+          <p className="small muted">틀리거나 새로 익힌 개념은 +5분 · +20분 · +60분 뒤에 다른 장면으로 다시 확인해요. 시간이 되면 학습 중간에 끼워 넣어요.</p>
+          <ul className="small">
+            {p.schedule.map((r) => (
+              <li key={r.conceptId}>
+                {r.title} · {r.step} · {r.dueInSeconds === 0 ? '지금 복습 가능' : `${Math.ceil(r.dueInSeconds / 60)}분 뒤`}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <ul className="concepts">
         {p.concepts.map((c) => (
           <li key={c.id} className={`concept ${c.state ?? 'none'}`}>

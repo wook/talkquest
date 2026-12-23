@@ -48,6 +48,10 @@ export function licenseRouter({ service, enabled = true, rate }) {
   }));
   r.get('/learning-sessions/:id/next', auth(async (req, _res, l) => service.next(l, req.params.id, { variantOf: req.query.variantOf })));
   r.post('/learning-sessions/:id/attempts', auth(async (req, _res, l) => service.attempt(l, req.params.id, req.body)));
+  r.post('/learning-sessions/:id/heartbeat', auth(async (req, _res, l) => service.heartbeat(l, req.params.id, req.body)));
+  r.get('/diagnosis', auth(async (_req, _res, l) => service.getDiagnosis(l)));
+  r.post('/diagnosis', auth(async (req, _res, l) => service.submitDiagnosis(l, req.body)));
+  r.get('/cards', wrap(async () => service.cards()));
   r.get('/progress', auth(async (_req, _res, l) => service.progress(l)));
   r.post('/exams', auth(async (req, res, l) => {
     const out = await service.startExam(l, req.body);

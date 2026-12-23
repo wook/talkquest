@@ -10,6 +10,16 @@ const REVIEW_AFTER: Record<MasteryState, number> = {
   recheck: 5 * 60 * 1000,
 };
 
+/** 약점 정비소 복습 간격: +5분 / +20분 / +60분 (같은 학습 흐름 안에서) */
+export const REVIEW_STEP_LABEL: Record<MasteryState, string> = {
+  new: '',
+  practicing: '+5분 확인',
+  checking: '+20분 확인',
+  familiar: '+60분 확인',
+  recheck: '+5분 다시 확인',
+};
+export const REVIEW_AFTER_MS = REVIEW_AFTER;
+
 /**
  * Independent evidence = no hint, not "the right answer pressed right after a wrong one".
  * A correct answer given with "잘 모르겠어요" counts for 연습 중 but not toward 확인 중 / 익숙함.

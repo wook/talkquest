@@ -29,6 +29,33 @@ SOURCES = [
     dict(id="SRC-LAW-31", title="도로교통법 제31조 서행 또는 일시정지할 장소 (교통정리가 없는 교차로 서행)", url="https://www.law.go.kr/법령/도로교통법/제31조", publisher="법제처 국가법령정보센터", retrievedAt=CHECKED, rightsStatus="fact_reference_only", verification="not_fetched_needs_check", evidence="공개 전 조문 대조 필요"),
 ]
 
+LAW_URL = "https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&efYd=20261203&lsiSeq=286419"
+RULE_URL = "https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&chrClsCd=010202&efYd=20261203&lsiSeq=292555"
+BANK_URL = "https://www.safedriving.or.kr/subExamBoard/selectSubExamBoardKor.do?bbscttSn=1955"
+
+
+def law(id, title, evidence, url=LAW_URL, effective="2026-12-03"):
+    return dict(id=id, title=title, url=url, publisher="법제처 국가법령정보센터", retrievedAt=CHECKED, effectiveFrom=effective, rightsStatus="fact_reference_only", verification="fetched_and_checked", evidence=evidence)
+
+
+SOURCES += [
+    law("SRC-LAW-50", "도로교통법 제50조 ① 좌석안전띠 (운전자와 모든 좌석의 동승자, 영유아는 유아보호용 장구)", "조문 본문 (법률 제21728호, 시행 2026. 12. 3.)"),
+    law("SRC-LAW-49", "도로교통법 제49조 ① 모든 운전자의 준수사항 (2호 어린이 등 일시정지, 7호 문 열기 전 안전 확인, 10호 휴대용 전화, 11호·11의2 영상표시장치)", "조문 본문"),
+    law("SRC-RULE-19", "도로교통법 시행규칙 제19조 자동차등과 노면전차의 속도 (①도로별 최고속도, ②비·안개·눈 감속 기준)", "조문 본문 (행정안전부령 제658호, 시행 2026. 12. 3.)", url=RULE_URL),
+    law("SRC-RULE-40", "도로교통법 시행규칙 제40조 고장자동차의 표지 (안전삼각대, 밤에는 사방 500미터에서 식별할 수 있는 적색 섬광신호 등)", "조문 본문", url=RULE_URL),
+    law("SRC-RULE-63", "도로교통법 시행규칙 제63조 필기시험의 출제비율 (병합 시 법령 95%, 점검 요령 5%)", "조문 본문", url=RULE_URL),
+    law("SRC-LAW-32", "도로교통법 제32조 정차 및 주차의 금지", "조문 본문"),
+    law("SRC-LAW-33", "도로교통법 제33조 주차금지의 장소", "조문 본문"),
+    law("SRC-LAW-44", "도로교통법 제44조 술에 취한 상태에서의 운전 금지 (④ 혈중알코올농도 0.03퍼센트 이상)", "조문 본문"),
+    law("SRC-LAW-45", "도로교통법 제45조 과로한 때 등의 운전 금지", "조문 본문"),
+    law("SRC-LAW-54", "도로교통법 제54조 사고발생 시의 조치", "조문 본문"),
+    law("SRC-LAW-60-62", "도로교통법 제60조 갓길 통행금지 · 제62조 횡단 등의 금지 · 제64조 고속도로등에서의 정차 및 주차의 금지", "조문 본문"),
+    law("SRC-LAW-66-67", "도로교통법 제66조 고장 등의 조치 · 제67조 ② 고장자동차의 표지 비치·설치", "조문 본문"),
+    law("SRC-LAW-80", "도로교통법 제80조 운전면허 (② 제1종·제2종·연습운전면허의 구분)", "조문 본문"),
+    dict(id="SRC-BANK-SIGN-227", title="공식 문제은행 899번 (규제표지 227 일시정지표지: '정지 STOP' 팔각형)", url=BANK_URL, publisher="한국도로교통공단", retrievedAt=CHECKED, effectiveFrom="2026-11-30", rightsStatus="fact_reference_only", verification="fetched_and_checked", evidence="문항 899의 표지 그림과 해설(시행규칙 별표6 규제표지 227). 그림은 옮기지 않고 모양만 사실 확인에 사용"),
+    dict(id="SRC-BANK-CARE", title="공식 문제은행 자동차 관리·점검 문항 해설 (예: 43번 냉각수 점검)", url=BANK_URL, publisher="한국도로교통공단", retrievedAt=CHECKED, effectiveFrom="2026-11-30", rightsStatus="public_download_unverified_commercial", verification="fetched_and_checked", evidence="공식 문제은행 해설 원문"),
+]
+
 CONCEPTS = [
     ("right_turn_red", "전방 적색 신호의 우회전", "신호", True, "전방 차량 신호가 적색이면 우회전하려는 차도 정지선 직전에서 먼저 멈춘 뒤, 신호에 따라 오는 차와 보행자를 방해하지 않을 때만 우회전한다."),
     ("right_turn_signal", "우회전 신호등(삼색등)", "신호", True, "우회전 신호등이 있으면 전방 신호보다 그 신호를 따른다. 적색이면 우회전할 수 없다."),
@@ -44,15 +71,22 @@ CONCEPTS = [
     ("lane_change_lines", "진로 변경과 차선", "차로와 표지", False, "백색 실선(진로변경 제한선)에서는 차로를 바꾸지 않는다. 점선에서도 옆 차로 차를 방해하면 바꾸지 않는다."),
     ("emergency_vehicle", "긴급자동차 양보", "운전자 의무", True, "교차로 부근이면 교차로를 피하여 일시정지, 그 밖의 곳이면 진로를 양보한다."),
     ("highway_merge", "고속도로 합류", "고속도로", True, "가속차로에서 본선 차의 통행을 방해하지 않는 간격을 확인하고 방향지시등을 켠 뒤 합류한다."),
+    ("basic_signal_colors", "신호의 기본: 녹색과 적색", "신호", True, "녹색 등화는 직진·우회전할 수 있고, 적색 등화는 정지선·횡단보도·교차로 직전에서 정지한다."),
+    ("seatbelt_all_seats", "모든 좌석 안전띠", "운전자 의무", True, "운전자는 안전띠를 매고, 모든 좌석의 동승자에게도 매도록 한다. 영유아는 유아보호용 장구를 장착한 뒤 안전띠를 맨다."),
+    ("door_opening", "문 열기 전 안전 확인", "운전자 의무", False, "운전자는 안전을 확인하지 않고 차의 문을 열거나 내려서는 안 된다."),
+    ("safe_distance", "안전거리", "속도와 제동", True, "앞차가 갑자기 정지해도 충돌을 피할 수 있는 거리를 확보한다. 위험방지 등 부득이한 경우가 아니면 급제동하지 않는다."),
+    ("weather_speed", "비 오는 날 감속", "악조건", True, "비가 내려 노면이 젖어 있으면 최고속도의 100분의 20을 줄인 속도로 운행한다."),
+    ("speed_limit", "제한속도", "속도와 제동", False, "제한속도 표지와 도로별 최고속도를 넘지 않는다."),
+    ("stop_sign", "일시정지 표지", "차로와 표지", True, "일시정지 표지가 있는 교차로에서는 일시정지하고, 다른 차의 진행을 방해하지 않는다."),
 ]
 
 ZONES = [
-    ("start", 1, "출발과 진단", 5, "0-5분", "면허 선택, 기본 조작, 초기 오개념 진단", 6, "coming_soon"),
-    ("prep", 2, "운전 준비 마을", 10, "5-15분", "좌석·안전띠·시야, 제동과 안전거리, 기본 표지", 6, "coming_soon"),
+    ("start", 1, "출발과 진단", 5, "0-5분", "면허 선택, 기본 조작 튜토리얼, 6문항 오개념 진단", 6, "playable"),
+    ("prep", 2, "운전 준비 마을", 10, "5-15분", "좌석·안전띠·문 열기, 제동과 안전거리, 비 오는 날 감속, 일시정지 표지", 6, "playable"),
     ("signal", 3, "신호 거리", 15, "15-30분", "적색·황색·점멸, 우회전, 보행자 신호, 경찰 수신호", 10, "playable"),
     ("intersection", 4, "교차로 마을", 15, "30-45분", "신호 없는 교차로 양보, 좌회전, 회전교차로", 8, "playable"),
     ("local", 5, "생활 도로", 10, "45-55분", "보호구역 횡단보도, 차로 변경", 6, "playable"),
-    ("hazard", 6, "위험 예측 코스", 15, "55-70분", "긴급자동차, 고속도로 합류", 6, "playable"),
+    ("hazard", 6, "위험 예측 코스", 15, "55-70분", "긴급자동차, 고속도로 합류 · 이론 도감(악조건·사고·음주·면허)", 6, "playable"),
     ("review", 7, "약점 정비소", 10, "70-80분", "다시 확인할 개념의 변형 복습", 6, "review"),
     ("final", 8, "최종 평가", 40, "80-120분", "실전 모의고사는 배점 검증 전이라 잠김 · 연습 평가 가능", 40, "assessment"),
 ]
@@ -67,6 +101,8 @@ ACT = {
     "avoid_intersection_stop": "교차로에 들어가지 않고, 교차로를 피하여 일시정지한다",
     "keep_lane": "지금 차로를 유지한다",
     "change_lane_with_signal": "방향지시등을 켜고 간격을 확인한 뒤 진로를 바꾼다",
+    "fasten_seatbelts": "출발하지 않고, 모든 좌석이 안전띠를 매게 한 뒤 출발한다",
+    "slow_down": "속도를 줄인다",
     "speed_through": "속도를 높여 빨리 지나간다",
     "horn_and_go": "경적을 울려 알리고 진행한다",
 }
@@ -80,6 +116,8 @@ def road(template, **kw):
         crosswalks=[], vehicles=[], signs=[], laneMarking="none", officer=dict(present=False, gesture="go"),
         exitClear=True, zone="none", conditions=dict(weather="clear", time="day"), nearIntersection=template in ("signal_intersection", "unsignal_intersection", "roundabout"),
     )
+    if template == "pre_drive":
+        base["ego"] = dict(approach="S", intent="straight", position="mid_road", speedKmh=0, turnSignal="none")
     for k, v in kw.items():
         if k in ("ego", "signals") and isinstance(v, dict):
             base[k] = {**base[k], **v}
@@ -555,13 +593,407 @@ scen("hw-merge-no-gap", "fam-merge-no-gap", "hazard", "고속도로 합류, 바�
      ("옆 차를 보내고 뒤쪽 간격으로 합류합니다.", "그대로 들어가면 옆 트럭과 부딪혀요."),
      ["SRC-LAW-65", "SRC-LAW-19"], action_text={"change_lane_with_signal": "방향지시등을 켰으니 지금 바로 합류한다", "keep_lane": "가속차로에서 속도를 조절하며 간격을 기다린다"})
 
+# ---------------- 출발과 진단 (튜토리얼 장면) ----------------
+scen("tut-green-go", "fam-tut-green", "start", "튜토리얼: 녹색 신호에서 직진",
+     "기본 조작 연습: 조건을 읽고, 행동과 이유를 고르고, 제출하기",
+     road("signal_intersection", ego=dict(speedKmh=30), signals=dict(vehicle="green"), exitClear=True),
+     ["basic_signal_colors"], "proceed", ["stop_and_wait", "speed_through", "horn_and_go"],
+     "녹색 등화에서는 직진할 수 있어요. 건너편에 멈출 공간도 있어 주의하며 지나가면 돼요.",
+     ("전방 차량 신호가 녹색이고 건너편이 비어 있어서",
+      [("교차로에서는 신호와 관계없이 항상 멈춰야 해서", "녹색 신호 교차로에서는 멈춤 의무가 없어요."),
+       ("빨리 지나가야 신호가 바뀌기 전에 건너서", "속도를 높이는 것은 이유가 될 수 없어요.")],
+      "시행규칙 별표2 녹색의 등화 1: 차마는 직진 또는 우회전할 수 있다."),
+     "신호등 색과 건너편 공간을 보세요.",
+     ("교차로를 지나갑니다.", "괜히 멈추면 뒤차와 부딪힐 위험이 생겨요."),
+     ["SRC-RULE-T2"], action_text={"proceed": "주의하며 직진한다"})
+
+scen("tut-red-stop", "fam-tut-red", "start", "튜토리얼: 빨간불에서 직진하려면",
+     "기본 조작 연습: 같은 교차로에서 신호 색 하나만 바뀌었어요",
+     road("signal_intersection", ego=dict(speedKmh=30), signals=dict(vehicle="red")),
+     ["basic_signal_colors"], "stop_and_wait", ["proceed", "speed_through", "horn_and_go"],
+     "적색 등화에서는 정지선 직전에 정지하고 기다려요. 직진은 녹색이 켜진 뒤예요.",
+     ("전방 차량 신호가 적색이라서",
+      [("다른 차가 안 보이면 지나가도 되어서", "적색 등화의 정지 의무는 다른 차 유무와 관계없어요."),
+       ("천천히 가면 괜찮아서", "속도와 관계없이 정지선 직전에서 정지해요.")],
+      "시행규칙 별표2 적색의 등화 1: 차마는 정지선, 횡단보도 및 교차로의 직전에서 정지해야 한다."),
+     "신호등 색을 확인하세요. 앞 장면과 무엇이 달라졌나요?",
+     ("정지선 앞에서 멈춥니다.", "그대로 들어가면 신호에 따라 오는 옆 방향 차와 만나요."),
+     ["SRC-RULE-T2"], critical=True, action_text={"proceed": "주의하며 직진한다"})
+
+# ---------------- 운전 준비 마을 ----------------
+PRE_TEXT = {
+    "proceed_slowly": "좌우와 뒤를 살피고 천천히 출발한다",
+    "proceed": "뒷좌석은 각자 알아서 하도록 두고 바로 출발한다",
+    "horn_and_go": "경적을 울려 출발을 알리고 출발한다",
+    "stop_and_wait": "출발하지 않고 계속 기다린다",
+}
+
+
+def occ(seat, belted=True, kind="adult", child_seat=None):
+    d = dict(seat=seat, kind=kind, belted=belted)
+    if child_seat is not None:
+        d["childSeat"] = child_seat
+    return d
+
+
+scen("pre-belt-rear", "fam-pre-belt-rear", "prep", "뒷좌석 친구가 안전띠를 안 맸어요",
+     "출발 직전, 뒷좌석 동승자 한 명이 안전띠를 매지 않았을 때",
+     road("pre_drive", cabin=dict(purpose="depart", occupants=[occ("driver"), occ("front"), occ("rear_left", belted=False)])),
+     ["seatbelt_all_seats"], "fasten_seatbelts", ["proceed", "proceed_slowly", "horn_and_go"],
+     "운전자는 자신뿐 아니라 모든 좌석의 동승자에게도 안전띠를 매도록 해야 해요. 뒷좌석도 예외가 아니에요.",
+     ("운전자는 모든 좌석의 동승자에게 안전띠를 매도록 해야 해서",
+      [("안전띠는 앞좌석만 매면 되어서", "도로교통법 제50조 ①은 '모든 좌석의 동승자'라고 정해요."),
+       ("천천히 달리면 안전띠가 필요 없어서", "속도와 관계없이 안전띠를 매요.")],
+      "도로교통법 제50조 ①: 운전자는 좌석안전띠를 매어야 하며, 모든 좌석의 동승자에게도 좌석안전띠를 매도록 하여야 한다."),
+     "뒷좌석 표시를 보세요.",
+     ("모두 안전띠를 맨 뒤 출발합니다.", "급정거하면 뒷좌석 사람이 앞으로 튕겨 나갈 수 있어요."),
+     ["SRC-LAW-50"], misconception="mc-rear-belt-optional", critical=True,
+     action_text={**PRE_TEXT})
+
+scen("pre-infant", "fam-pre-infant", "prep", "아기가 안전띠만 매고 있어요",
+     "뒷좌석에 영유아가 유아보호용 장구 없이 어른용 안전띠만 맨 상태",
+     road("pre_drive", cabin=dict(purpose="depart", occupants=[occ("driver"), occ("rear_right", kind="infant", belted=True, child_seat=False)])),
+     ["seatbelt_all_seats"], "fasten_seatbelts", ["proceed_slowly", "proceed", "horn_and_go"],
+     "영유아는 유아보호용 장구를 장착한 뒤 안전띠를 매야 해요. 어른용 안전띠만으로는 이 조건을 채우지 못해요.",
+     ("영유아는 유아보호용 장구를 장착한 뒤 안전띠를 매야 해서",
+      [("안전띠를 맸으니 충분해서", "영유아의 안전띠는 '유아보호용 장구를 장착한 후의 좌석안전띠'예요."),
+       ("어른이 안고 타면 더 안전해서", "안고 타는 것은 안전띠 착용이 아니에요.")],
+      "도로교통법 제50조 ①: 영유아인 경우에는 유아보호용 장구를 장착한 후의 좌석안전띠."),
+     "뒷좌석 아기 자리에 무엇이 있는지 보세요.",
+     ("유아보호용 장구를 장착하고 출발합니다.", "어른용 안전띠는 아기 몸에 맞지 않아 충격을 막기 어려워요."),
+     ["SRC-LAW-50"], critical=True,
+     action_text={**PRE_TEXT, "fasten_seatbelts": "출발하지 않고, 유아보호용 장구를 장착한 뒤 안전띠를 매고 출발한다", "proceed": "안전띠를 맸으니 그대로 출발한다"})
+
+scen("pre-all-belted", "fam-pre-all-belted", "prep", "모두 안전띠를 맸어요",
+     "출발 직전, 운전석·조수석·뒷좌석 모두 안전띠를 맨 상태",
+     road("pre_drive", cabin=dict(purpose="depart", occupants=[occ("driver"), occ("front"), occ("rear_left")])),
+     ["seatbelt_all_seats"], "proceed_slowly", ["stop_and_wait", "speed_through", "horn_and_go"],
+     "모든 좌석이 안전띠를 맸으니 출발할 수 있어요. 출발할 때는 주변을 살피며 천천히 움직여요.",
+     ("모든 좌석이 안전띠를 맸기 때문에",
+      [("한 번 더 기다려야 안전해서", "조건을 모두 갖췄는데 계속 서 있으면 안전해 보여도 판단을 익힌 것은 아니에요."),
+       ("빨리 출발할수록 좋아서", "급하게 출발하는 것은 이유가 될 수 없어요.")],
+      "앞 장면들과 '안전띠를 안 맨 좌석' 조건만 달라요 (제50조 ①)."),
+     "모든 좌석 표시를 확인하세요.",
+     ("천천히 출발합니다.", "급출발하면 주변 보행자·차에 대응하기 어려워요."),
+     ["SRC-LAW-50"],
+     action_text={**PRE_TEXT, "speed_through": "속도를 빠르게 올려 출발한다"})
+
+scen("door-bike", "fam-door-bike", "prep", "문을 열려는데 뒤에서 자전거가",
+     "도로 가장자리에 정차 후 내리려는데, 뒤에서 자전거가 다가옴",
+     road("pre_drive", cabin=dict(purpose="exit", occupants=[occ("driver")]), vehicles=[car("b1", "behind", "straight", "approaching", "bike")]),
+     ["door_opening"], "stop_and_wait", ["proceed", "proceed_slowly", "horn_and_go"],
+     "안전을 확인하지 않고 문을 열면 안 돼요. 뒤에서 자전거가 오고 있으니 지나간 뒤에 문을 열어요.",
+     ("뒤에서 자전거가 다가오고 있어서",
+      [("내 차는 이미 멈췄으니 문을 열어도 되어서", "정차와 문 열기는 별개예요. 문 열기 전 안전 확인이 필요해요 (제49조 ① 7호)."),
+       ("자전거가 알아서 피해 가서", "갑자기 열린 문은 자전거가 피하기 어려워요.")],
+      "도로교통법 제49조 ① 7호: 운전자는 안전을 확인하지 아니하고 차의 문을 열거나 내려서는 아니 된다."),
+     "뒤쪽 차로 가장자리를 보세요.",
+     ("자전거가 지나간 뒤 문을 엽니다.", "문을 열면 다가오던 자전거가 문에 부딪혀요."),
+     ["SRC-LAW-49"], misconception="mc-door-stopped-safe", critical=True,
+     action_text={"stop_and_wait": "문을 열지 않고 자전거가 지나가길 기다린다", "proceed": "차가 멈췄으니 바로 문을 연다", "proceed_slowly": "문을 조금만 열고 천천히 내린다", "horn_and_go": "경적을 울려 알리고 문을 연다"})
+
+scen("door-clear", "fam-door-clear", "prep", "문을 열려는데 뒤가 비었어요",
+     "도로 가장자리에 정차 후 내리려 함, 뒤에서 오는 차·자전거 없음",
+     road("pre_drive", cabin=dict(purpose="exit", occupants=[occ("driver")])),
+     ["door_opening"], "proceed", ["stop_and_wait", "speed_through", "horn_and_go"],
+     "뒤를 확인했고 다가오는 차나 자전거가 없어요. 안전을 확인했으니 문을 열고 내릴 수 있어요.",
+     ("뒤를 확인했고 다가오는 차·자전거가 없어서",
+      [("문은 언제나 열면 안 되어서", "안전을 확인한 뒤에는 내릴 수 있어요."),
+       ("빨리 열고 내리면 위험이 줄어서", "급하게 여는 것은 안전 확인이 아니에요.")],
+      "앞 장면과 '뒤에서 오는 자전거' 조건 하나만 달라요."),
+     "뒤쪽을 확인하세요.",
+     ("뒤를 확인하고 문을 엽니다.", "확인 없이 확 열면 갑자기 나타난 차와 부딪힐 수 있어요."),
+     ["SRC-LAW-49"],
+     action_text={"proceed": "뒤를 확인한 뒤 문을 열고 내린다", "stop_and_wait": "계속 문을 열지 않고 기다린다", "speed_through": "문을 확 열고 재빨리 내린다", "horn_and_go": "경적을 울려 알리고 문을 연다"})
+
+DIST_TEXT = {"slow_down": "속도를 줄여 앞차와의 거리를 넓힌다", "proceed": "지금 속도 그대로 따라간다", "speed_through": "속도를 높여 앞차를 바짝 따라간다", "horn_and_go": "경적을 울려 앞차를 재촉한다"}
+scen("dist-close", "fam-dist-close", "prep", "앞차에 너무 가까워요",
+     "같은 차로 앞차와의 간격이 매우 좁은 상태로 달리는 중",
+     road("straight_road", ego=dict(position="mid_road", speedKmh=50), nearIntersection=False, vehicles=[car("lead", "ahead", "straight", "close_ahead")]),
+     ["safe_distance"], "slow_down", ["proceed", "speed_through", "horn_and_go"],
+     "앞차가 갑자기 정지해도 충돌을 피할 수 있는 거리를 확보해야 해요. 지금은 너무 가까우니 속도를 줄여 간격을 넓혀요.",
+     ("앞차가 갑자기 멈추면 피할 수 있는 거리가 부족해서",
+      [("앞차와 같은 속도로 달리면 안전해서", "앞차가 갑자기 멈추면 반응하는 동안에도 차가 앞으로 가요."),
+       ("경적을 울리면 앞차가 비켜 줘서", "경적은 거리를 만들어 주지 않아요.")],
+      "도로교통법 제19조 ①: 앞차가 갑자기 정지하게 되는 경우 그 앞차와의 충돌을 피할 수 있는 필요한 거리를 확보하여야 한다."),
+     "내 차와 앞차 사이 간격을 보세요.",
+     ("속도를 줄여 간격을 넓힙니다.", "그대로 가면 앞차가 급정거할 때 뒤를 들이받아요."),
+     ["SRC-LAW-19"], misconception="mc-same-speed-safe", critical=True, action_text=DIST_TEXT)
+
+scen("dist-far", "fam-dist-far", "prep", "앞차와 간격이 넉넉해요",
+     "같은 차로 앞차와 충분한 간격, 제한속도 표지 없음",
+     road("straight_road", ego=dict(position="mid_road", speedKmh=50), nearIntersection=False, vehicles=[car("lead", "ahead", "straight", "far_ahead")]),
+     ["safe_distance"], "proceed", ["slow_down", "speed_through", "horn_and_go"],
+     "앞차와 간격이 충분해요. 이유 없이 급제동하면 오히려 뒤차에 위험해요. 간격을 유지하며 진행해요.",
+     ("앞차와의 거리가 충분히 확보되어 있어서",
+      [("앞차가 보이면 무조건 급제동해야 해서", "위험방지 등 부득이한 경우가 아니면 급제동하지 않아요 (제19조 ④)."),
+       ("간격이 있으니 더 빨리 따라붙어도 되어서", "간격을 줄이는 건 이유가 될 수 없어요.")],
+      "앞 장면과 '앞차와의 간격' 하나만 달라요. 제19조 ④: 위험방지를 위한 경우와 그 밖의 부득이한 경우가 아니면 급제동을 하여서는 아니 된다."),
+     "앞차까지의 간격을 보세요.",
+     ("간격을 유지하며 지나갑니다.", "괜히 급제동하면 뒤차가 내 차를 들이받을 수 있어요."),
+     ["SRC-LAW-19"],
+     action_text={"proceed": "지금 간격을 유지하며 진행한다", "slow_down": "이유 없이 급제동해서 속도를 크게 줄인다", "speed_through": "간격이 있으니 속도를 높여 앞차에 붙는다", "horn_and_go": "경적을 울려 앞차를 재촉한다"})
+
+scen("rain-speed", "fam-rain-speed", "prep", "비 오는 날, 제한속도 그대로",
+     "비가 내려 노면이 젖음, 최고속도 80km/h 표지, 지금 80km/h",
+     road("straight_road", ego=dict(position="mid_road", speedKmh=80), nearIntersection=False, signs=[dict(kind="speed_limit", value=80)], conditions=dict(weather="rain", time="day")),
+     ["weather_speed", "speed_limit"], "slow_down", ["proceed", "speed_through", "horn_and_go"],
+     "비가 내려 노면이 젖어 있으면 최고속도의 100분의 20을 줄인 속도로 운행해야 해요. 80km/h 도로라면 64km/h 이하예요.",
+     ("비에 젖은 노면이라 최고속도의 20%를 줄여야 해서",
+      [("제한속도 80km/h를 넘지 않았으니 괜찮아서", "거친 날씨에는 표지의 최고속도에서 더 줄여야 해요 (시행규칙 제19조 ②)."),
+       ("비 오는 날은 기분에 따라 줄이면 되어서", "줄이는 비율이 법령에 정해져 있어요.")],
+      "도로교통법 시행규칙 제19조 ② 1호 가목: 비가 내려 노면이 젖어있는 경우 최고속도의 100분의 20을 줄인 속도로 운행."),
+     "날씨와 제한속도 표지를 함께 보세요.",
+     ("64km/h 이하로 속도를 줄입니다.", "젖은 노면에서 그대로 달리면 제동거리가 길어져 멈추기 어려워요."),
+     ["SRC-RULE-19"], misconception="mc-rain-sign-only", critical=True,
+     action_text={"slow_down": "최고속도의 20%를 줄인 64km/h 이하로 속도를 줄인다", "proceed": "제한속도를 넘지 않았으니 80km/h 그대로 달린다", "speed_through": "빨리 빗길을 벗어나려고 속도를 높인다", "horn_and_go": "경적을 울리며 그대로 달린다"})
+
+scen("rain-ok", "fam-rain-ok", "prep", "비 오는 날, 이미 줄인 속도",
+     "비가 내려 노면이 젖음, 최고속도 80km/h 표지, 지금 60km/h",
+     road("straight_road", ego=dict(position="mid_road", speedKmh=60), nearIntersection=False, signs=[dict(kind="speed_limit", value=80)], conditions=dict(weather="rain", time="day")),
+     ["weather_speed"], "proceed", ["stop_and_wait", "speed_through", "horn_and_go"],
+     "80km/h 도로에서 비가 오면 64km/h 이하로 달려야 해요. 지금 60km/h라 이 기준 안이에요. 앞을 살피며 진행해요.",
+     ("젖은 노면 기준(64km/h) 안의 속도라서",
+      [("비가 오면 도로에서 멈춰 기다려야 해서", "도로 한가운데 멈추면 오히려 위험해요."),
+       ("비가 와도 제한속도까지는 올려도 되어서", "젖은 노면에서는 80km/h가 아니라 64km/h가 상한이에요.")],
+      "앞 장면과 '내 차 속도' 하나만 달라요 (시행규칙 제19조 ② 1호 가목)."),
+     "내 속도와, 비 오는 날 줄여야 하는 기준을 비교하세요.",
+     ("지금 속도로 조심해서 진행합니다.", "속도를 높이면 젖은 노면에서 멈추기 어려워요."),
+     ["SRC-RULE-19"],
+     action_text={"proceed": "앞을 살피며 지금 속도로 진행한다", "stop_and_wait": "비가 그칠 때까지 도로에 멈춰 기다린다", "speed_through": "제한속도 80km/h까지 속도를 높인다", "horn_and_go": "경적을 울리며 진행한다"})
+
+scen("limit-over", "fam-limit-over", "prep", "제한속도 표지보다 빨라요",
+     "맑은 날, 제한속도 50km/h 표지, 지금 60km/h",
+     road("straight_road", ego=dict(position="mid_road", speedKmh=60), nearIntersection=False, signs=[dict(kind="speed_limit", value=50)]),
+     ["speed_limit"], "slow_down", ["proceed", "speed_through", "horn_and_go"],
+     "제한속도 표지가 50km/h인데 지금 60km/h예요. 표지의 속도 이하로 줄여요.",
+     ("제한속도 표지보다 빠르게 달리고 있어서",
+      [("다른 차도 비슷하게 달려서", "다른 차의 속도는 이유가 될 수 없어요."),
+       ("10km/h 정도는 넘어도 되어서", "표지의 최고속도를 넘지 않아요.")],
+      "제한속도는 표지와 도로별 최고속도(시행규칙 제19조 ①)를 따라요. 앞 비 오는 날 장면과 함께 '최고속도' 개념을 익혀요."),
+     "표지의 숫자와 내 속도를 비교하세요.",
+     ("50km/h 이하로 줄입니다.", "빠르면 갑자기 나오는 보행자·차에 대응하기 어려워요."),
+     ["SRC-RULE-19"],
+     action_text={"slow_down": "제한속도 50km/h 이하로 속도를 줄인다", "proceed": "흐름에 맞춰 60km/h 그대로 달린다", "speed_through": "앞이 비었으니 속도를 더 높인다", "horn_and_go": "경적을 울리며 그대로 달린다"})
+
+STOP_S = ["SRC-LAW-25", "SRC-LAW-31", "SRC-BANK-SIGN-227"]
+scen("stop-sign-moving", "fam-stop-sign-moving", "prep", "일시정지 표지가 있는 교차로",
+     "신호 없는 교차로, 내 쪽에 일시정지 표지, 아직 멈추지 않음",
+     road("unsignal_intersection", ego=dict(position="approaching", speedKmh=20), signs=[dict(kind="stop")]),
+     ["stop_sign"], "stop_then_proceed", ["proceed_slowly", "speed_through", "horn_and_go"],
+     "일시정지 표지가 있는 곳에서는 바퀴를 완전히 멈춘 뒤, 다른 차의 진행을 방해하지 않을 때 진행해요.",
+     ("일시정지 표지가 있는 교차로라서",
+      [("다른 차가 안 보이면 속도만 줄이면 되어서", "일시정지 표지에서는 다른 차가 없어도 멈춰요 (제31조 ② 2호)."),
+       ("표지는 참고용이라서", "안전표지로 지정한 곳은 일시정지 의무가 있어요.")],
+      "도로교통법 제31조 ② 2호: 시·도경찰청장이 안전표지로 지정한 곳에서는 일시정지. 제25조 ⑥: 일시정지나 양보를 표시하는 안전표지가 있는 교차로에서는 다른 차의 진행을 방해하지 않도록 일시정지하거나 양보."),
+     "내 쪽 표지(빨간 팔각형)를 보세요.",
+     ("교차로 앞에서 완전히 멈춘 뒤 좌우를 보고 진행합니다.", "멈추지 않고 들어가면 옆 도로 차와 만나요."),
+     STOP_S, misconception="mc-stop-sign-slow", critical=True,
+     action_text={"proceed_slowly": "다른 차가 안 보이니 속도만 줄이고 지나간다"})
+
+scen("stop-sign-stopped", "fam-stop-sign-stopped", "prep", "멈춘 뒤, 좌우가 비어 있어요",
+     "일시정지 표지 앞에서 이미 멈췄고, 교차로에 다른 차·보행자 없음",
+     road("unsignal_intersection", ego=dict(position="stopped_at_line", speedKmh=0), signs=[dict(kind="stop")]),
+     ["stop_sign"], "proceed_slowly", ["stop_and_wait", "speed_through", "horn_and_go"],
+     "이미 일시정지했고 다른 차의 진행을 방해할 일이 없어요. 교통정리가 없는 교차로이니 서행하며 진행해요.",
+     ("이미 멈췄고 방해할 다른 차가 없어서",
+      [("일시정지 표지가 있으면 계속 서 있어야 해서", "일시정지는 '멈춘 뒤 확인'이에요. 계속 서 있으라는 뜻이 아니에요."),
+       ("멈췄으니 이제 빨리 가도 되어서", "교통정리가 없는 교차로에서는 서행해요 (제31조 ① 1호).")],
+      "앞 장면과 '이미 멈췄는지' 하나만 달라요. 제31조 ① 1호: 교통정리를 하고 있지 아니하는 교차로에서는 서행."),
+     "내 차가 이미 멈췄는지, 좌우에 차가 있는지 보세요.",
+     ("서행하며 교차로를 지나갑니다.", "빠르게 나가면 가려진 곳에서 나오는 차를 피하기 어려워요."),
+     STOP_S,
+     action_text={"stop_and_wait": "좌우가 비었어도 계속 멈춰 있는다"})
+
+scen("stop-sign-cross", "fam-stop-sign-cross", "prep", "멈췄는데 오른쪽에서 차가 와요",
+     "일시정지 표지 앞에서 멈췄고, 오른쪽 도로에서 차가 다가옴",
+     road("unsignal_intersection", ego=dict(position="stopped_at_line", speedKmh=0), signs=[dict(kind="stop")], vehicles=[car("v1", "right", "straight", "approaching")]),
+     ["stop_sign", "unsignal_priority"], "yield_then_proceed", ["proceed_slowly", "speed_through", "horn_and_go"],
+     "일시정지 표지가 있는 교차로에서는 다른 차의 진행을 방해하지 않아야 해요. 오른쪽 차가 지나간 뒤 진행해요.",
+     ("다른 차의 진행을 방해하지 않아야 해서",
+      [("이미 한 번 멈췄으니 내가 먼저 가도 되어서", "멈춘 뒤에도 다른 차의 진행을 방해하면 안 돼요 (제25조 ⑥)."),
+       ("경적을 울리면 상대가 기다려 줘서", "경적은 우선권을 만들지 않아요.")],
+      "도로교통법 제25조 ⑥: 일시정지나 양보를 표시하는 안전표지가 설치된 교차로에서는 다른 차의 진행을 방해하지 아니하도록 일시정지하거나 양보."),
+     "오른쪽 도로에서 오는 차를 보세요.",
+     ("오른쪽 차를 먼저 보낸 뒤 진행합니다.", "먼저 나가면 오른쪽 차의 앞을 막아요."),
+     STOP_S, critical=True,
+     action_text={"proceed_slowly": "이미 멈췄으니 서행하며 먼저 나간다"})
+
+# ---------------- 핵심 카드 / 이론 도감 (§5 표) ----------------
+# points 는 출처 원문에서 옮긴 사실만 쓴다. 수치는 조문 그대로.
+CARDS = [
+    dict(id="card-signal-meaning", domain="기본 신호", title="신호의 뜻: 녹색·황색·적색", core=True,
+         points=["녹색 등화: 직진 또는 우회전할 수 있다. 비보호좌회전 표지·표시가 있는 곳에서는 좌회전할 수 있다.",
+                 "황색 등화: 정지선·횡단보도·교차로 직전에 정지한다. 이미 교차로에 차의 일부라도 진입했으면 신속히 교차로 밖으로 진행한다.",
+                 "적색 등화: 정지선·횡단보도·교차로 직전에서 정지한다. 우회전하려면 그 직전에서 정지한 후 신호에 따라 진행하는 다른 차마의 교통을 방해하지 않고 우회전할 수 있다.",
+                 "우회전 삼색등이 있으면 다른 신호등에도 불구하고 그 신호를 따르고, 적색이면 우회전할 수 없다."],
+         sourceRefs=["SRC-RULE-T2"], bankConceptIds=["right_turn_red", "yellow_signal", "right_turn_signal"], conceptIds=["basic_signal_colors", "yellow_signal", "right_turn_red", "right_turn_signal"]),
+    dict(id="card-flashing", domain="기본 신호", title="점멸 신호", core=False,
+         points=["황색 등화의 점멸: 다른 교통 또는 안전표지의 표시에 주의하면서 진행할 수 있다.",
+                 "적색 등화의 점멸: 정지선이나 횡단보도가 있으면 그 직전이나 교차로 직전에 일시정지한 후 다른 교통에 주의하면서 진행할 수 있다."],
+         sourceRefs=["SRC-RULE-T2"], bankConceptIds=["flashing_signals"], conceptIds=["flashing_signals"]),
+    dict(id="card-officer", domain="기본 신호", title="경찰공무원등의 신호·지시가 우선", core=False,
+         points=["교통안전시설의 신호·지시와 교통정리를 하는 경찰공무원등의 신호·지시가 서로 다르면 경찰공무원등의 신호·지시에 따라야 한다."],
+         sourceRefs=["SRC-LAW-5"], bankConceptIds=["officer_priority"], conceptIds=["officer_priority"]),
+    dict(id="card-crosswalk", domain="보행자 보호", title="횡단보도 앞 일시정지", core=True,
+         points=["보행자가 횡단보도를 통행하고 있거나 통행하려고 하는 때에는 횡단보도 앞(정지선이 있으면 정지선)에서 일시정지한다.",
+                 "교통정리를 하는 교차로에서 좌·우회전할 때 신호·지시에 따라 횡단하는 보행자의 통행을 방해하지 않는다.",
+                 "어린이 보호구역 내 신호기가 없는 횡단보도 앞에서는 보행자의 횡단 여부와 관계없이 일시정지한다."],
+         sourceRefs=["SRC-LAW-27"], bankConceptIds=["ped_crosswalk", "school_zone_crosswalk"], conceptIds=["ped_crosswalk", "school_zone_crosswalk"]),
+    dict(id="card-children", domain="보행자 보호", title="어린이·장애인·노인 보호", core=False,
+         points=["어린이가 보호자 없이 도로를 횡단하거나 도로에서 놀이를 하는 등 교통사고 위험이 있는 것을 발견하면 일시정지한다.",
+                 "흰색 지팡이를 가지거나 장애인보조견을 동반하는 등의 조치를 하고 도로를 횡단하는 사람이 있으면 일시정지한다.",
+                 "시장등은 어린이 보호구역에서 자동차등의 통행속도를 시속 30킬로미터 이내로 제한할 수 있다."],
+         sourceRefs=["SRC-LAW-49", "SRC-LAW-12"], bankConceptIds=["vulnerable_users", "school_zone_crosswalk"], conceptIds=["school_zone_crosswalk"]),
+    dict(id="card-unsignal", domain="진로와 우선관계", title="신호 없는 교차로의 양보 순서", core=True,
+         points=["이미 교차로에 들어가 있는 다른 차가 있으면 그 차에 진로를 양보한다.",
+                 "내 도로보다 교차하는 도로의 폭이 넓으면 서행하고, 넓은 도로에서 들어오려는 차에 양보한다.",
+                 "동시에 들어가려고 하면 우측도로의 차에 진로를 양보한다.",
+                 "좌회전하려는 차는 직진하거나 우회전하려는 다른 차에 진로를 양보한다."],
+         sourceRefs=["SRC-LAW-26"], bankConceptIds=["unsignal_priority", "left_turn_yield"], conceptIds=["unsignal_priority", "left_turn_yield"]),
+    dict(id="card-blocking", domain="진로와 우선관계", title="꼬리물기 금지", core=False,
+         points=["신호기로 교통정리를 하는 교차로에서, 앞쪽 상황 때문에 교차로(정지선을 넘은 부분) 안에 정지하게 되어 다른 차의 통행에 방해가 될 우려가 있으면 그 교차로에 들어가서는 안 된다."],
+         sourceRefs=["SRC-LAW-25"], bankConceptIds=["intersection_blocking"], conceptIds=["intersection_blocking"]),
+    dict(id="card-roundabout", domain="회전교차로", title="회전교차로 통행", core=True,
+         points=["회전교차로에서는 반시계방향으로 통행한다.",
+                 "진입하려면 서행하거나 일시정지하고, 이미 진행하고 있는 다른 차가 있으면 그 차에 진로를 양보한다.",
+                 "회전교차로에 진입하거나 진출할 때는 손이나 방향지시기 또는 등화로 신호한다."],
+         sourceRefs=["SRC-LAW-25-2", "SRC-LAW-38"], bankConceptIds=["roundabout_entry"], conceptIds=["roundabout_entry"]),
+    dict(id="card-lane-change", domain="차로와 표지", title="진로 변경", core=False,
+         points=["안전표지로 특별히 진로 변경이 금지된 곳에서는 진로를 변경하지 않는다. 다만 도로 파손·공사 등으로 장애물이 있으면 예외.",
+                 "변경하려는 방향으로 오고 있는 다른 차의 정상적인 통행에 장애를 줄 우려가 있으면 진로를 변경하지 않는다.",
+                 "진로를 바꾸려는 경우 그 행위가 끝날 때까지 손이나 방향지시기 또는 등화로 신호한다."],
+         sourceRefs=["SRC-LAW-14", "SRC-LAW-19", "SRC-LAW-38"], bankConceptIds=["lane_change_lines"], conceptIds=["lane_change_lines"]),
+    dict(id="card-stop-sign", domain="차로와 표지", title="일시정지 표지 (규제표지 227)", core=True,
+         points=["일시정지 표지는 빨간 팔각형에 '정지 STOP'이라고 쓰여 있다 (공식 문제은행 899번 그림·해설).",
+                 "시·도경찰청장이 안전표지로 지정한 곳에서는 일시정지한다.",
+                 "교통정리가 없고 일시정지나 양보를 표시하는 안전표지가 있는 교차로에서는 다른 차의 진행을 방해하지 않도록 일시정지하거나 양보한다."],
+         sourceRefs=["SRC-BANK-SIGN-227", "SRC-LAW-31", "SRC-LAW-25"], bankConceptIds=["stop_sign"], conceptIds=["stop_sign"]),
+    dict(id="card-safe-distance", domain="속도와 제동", title="안전거리와 급제동", core=True,
+         points=["같은 방향 앞차를 따를 때는 앞차가 갑자기 정지해도 충돌을 피할 수 있는 필요한 거리를 확보한다.",
+                 "같은 방향으로 가는 자전거등 옆을 지날 때는 충돌을 피할 수 있는 필요한 거리를 확보한다.",
+                 "위험방지를 위한 경우와 그 밖의 부득이한 경우가 아니면 급제동하지 않는다."],
+         sourceRefs=["SRC-LAW-19"], bankConceptIds=["speed_distance"], conceptIds=["safe_distance"]),
+    dict(id="card-speed-limits", domain="속도와 제동", title="도로별 최고속도", core=False,
+         points=["일반도로: 주거·상업·공업지역은 매시 50km 이내(지정 구간 60km 이내), 그 밖의 일반도로는 60km 이내(편도 2차로 이상 80km 이내).",
+                 "자동차전용도로: 최고 90km, 최저 30km.",
+                 "고속도로 편도 1차로: 최고 80km, 최저 50km. 편도 2차로 이상: 최고 100km(적재중량 1.5톤 초과 화물자동차 등 80km), 최저 50km."],
+         sourceRefs=["SRC-RULE-19"], bankConceptIds=["speed_distance"], conceptIds=["speed_limit"]),
+    dict(id="card-no-stopping", domain="주정차", title="정차·주차 금지 장소", core=True,
+         points=["교차로·횡단보도·건널목, 보도와 차도가 구분된 도로의 보도.",
+                 "교차로 가장자리나 도로 모퉁이로부터 5미터 이내, 소방용수시설 등으로부터 5미터 이내.",
+                 "안전지대 사방 10미터 이내, 버스 정류지 표시로부터 10미터 이내, 건널목 가장자리나 횡단보도로부터 10미터 이내.",
+                 "어린이 보호구역 (시장등이 지정한 곳)."],
+         sourceRefs=["SRC-LAW-32"], bankConceptIds=["parking_stopping"], conceptIds=[]),
+    dict(id="card-no-parking", domain="주정차", title="주차 금지 장소와 문 열기", core=False,
+         points=["터널 안 및 다리 위에는 주차하지 않는다.",
+                 "도로공사 구역의 양쪽 가장자리로부터 5미터 이내에는 주차하지 않는다.",
+                 "안전을 확인하지 않고 차의 문을 열거나 내리지 않는다."],
+         sourceRefs=["SRC-LAW-33", "SRC-LAW-49"], bankConceptIds=["parking_stopping"], conceptIds=["door_opening"]),
+    dict(id="card-highway", domain="고속도로", title="고속도로 진입과 통행", core=True,
+         points=["고속도로에 들어갈 때는 그 고속도로를 통행하는 다른 자동차의 통행을 방해하지 않는다. 긴급자동차의 진입도 방해하지 않는다.",
+                 "고장 등 부득이한 사정이 아니면 갓길로 통행하지 않는다.",
+                 "고속도로등을 횡단하거나 유턴 또는 후진하지 않는다.",
+                 "고속도로등에서는 원칙적으로 정차·주차하지 않는다 (고장 등 부득이한 사유로 길가장자리구역에 세우는 경우 등 예외)."],
+         sourceRefs=["SRC-LAW-65", "SRC-LAW-60-62"], bankConceptIds=["highway_merge"], conceptIds=["highway_merge"]),
+    dict(id="card-breakdown", domain="고속도로", title="고속도로에서 고장 났을 때", core=False,
+         points=["고장자동차의 표지를 항상 비치하고, 운행할 수 없게 되면 차를 도로 우측 가장자리에 정지시키고 표지를 설치한다.",
+                 "표지: 안전삼각대. 밤에는 사방 500미터 지점에서 식별할 수 있는 적색의 섬광신호·전기제등 또는 불꽃신호도 설치한다.",
+                 "표지는 뒤에서 접근하는 자동차의 운전자가 확인할 수 있는 위치에 설치하고, 차를 고속도로등이 아닌 곳으로 옮기는 등 필요한 조치를 한다."],
+         sourceRefs=["SRC-LAW-66-67", "SRC-RULE-40"], bankConceptIds=["highway_merge", "accident_response"], conceptIds=[]),
+    dict(id="card-weather", domain="악조건", title="비·눈·안개일 때 감속 기준", core=True,
+         points=["최고속도의 100분의 20을 줄인 속도: 비가 내려 노면이 젖어 있는 경우, 눈이 20밀리미터 미만 쌓인 경우.",
+                 "최고속도의 100분의 50을 줄인 속도: 폭우·폭설·안개 등으로 가시거리가 100미터 이내인 경우, 노면이 얼어붙은 경우, 눈이 20밀리미터 이상 쌓인 경우.",
+                 "가변형 속도제한표지로 최고속도를 정한 경우에는 그 표지를 따른다."],
+         sourceRefs=["SRC-RULE-19"], bankConceptIds=["adverse_conditions"], conceptIds=["weather_speed"]),
+    dict(id="card-bicycle", domain="다양한 이용자", title="자전거·보행자 옆을 지날 때", core=False,
+         points=["같은 방향으로 가는 자전거등 옆을 지날 때는 충돌을 피할 수 있는 필요한 거리를 확보한다.",
+                 "우회전할 때는 신호에 따라 정지하거나 진행하는 보행자 또는 자전거등에 주의한다.",
+                 "차로가 없는 좁은 도로에서 보행자 옆을 지날 때는 안전한 거리를 두고 서행한다."],
+         sourceRefs=["SRC-LAW-19", "SRC-LAW-25", "SRC-LAW-27"], bankConceptIds=["vulnerable_users"], conceptIds=[]),
+    dict(id="card-alcohol", domain="운전자 의무", title="음주·약물·과로 운전 금지", core=True,
+         points=["술에 취한 상태에서 자동차등을 운전하지 않는다. 운전이 금지되는 기준은 혈중알코올농도 0.03퍼센트 이상이다.",
+                 "경찰공무원의 호흡조사 측정에 응해야 한다.",
+                 "과로·질병·약물의 영향 등으로 정상적으로 운전하지 못할 우려가 있는 상태에서 운전하지 않는다."],
+         sourceRefs=["SRC-LAW-44", "SRC-LAW-45"], bankConceptIds=["impaired_driving"], conceptIds=[]),
+    dict(id="card-belt-phone", domain="운전자 의무", title="안전띠와 휴대전화", core=True,
+         points=["운전자는 좌석안전띠를 매고, 모든 좌석의 동승자에게도 매도록 한다. 영유아는 유아보호용 장구를 장착한 후 안전띠를 맨다.",
+                 "운전 중에는 휴대용 전화를 사용하지 않는다. 자동차가 정지하고 있는 경우, 긴급자동차 운전, 범죄·재해 신고 등 긴급한 경우 등은 예외.",
+                 "운전 중 영상표시장치를 조작하지 않는다 (정지하고 있는 경우 등 예외)."],
+         sourceRefs=["SRC-LAW-50", "SRC-LAW-49"], bankConceptIds=["seatbelt_phone"], conceptIds=["seatbelt_all_seats"]),
+    dict(id="card-accident", domain="사고와 차량관리", title="교통사고가 났을 때", core=True,
+         points=["즉시 정차하여 사상자를 구호하는 등 필요한 조치를 하고, 피해자에게 인적 사항(성명·전화번호·주소 등)을 제공한다.",
+                 "경찰공무원이 현장에 있으면 그에게, 없으면 가장 가까운 국가경찰관서에 사고가 일어난 곳, 사상자 수와 부상 정도, 손괴한 물건과 정도, 그 밖의 조치사항을 지체 없이 신고한다.",
+                 "차만 손괴된 것이 분명하고 도로에서의 위험방지와 원활한 소통을 위한 조치를 한 경우에는 신고 의무의 예외가 있다."],
+         sourceRefs=["SRC-LAW-54"], bankConceptIds=["accident_response"], conceptIds=[]),
+    dict(id="card-vehicle-care", domain="사고와 차량관리", title="자동차 관리·점검 문항", core=False,
+         points=["학과시험에서 도로교통법령 등에 관한 시험과 자동차등의 점검 요령 등에 관한 시험을 병합하면 출제비율은 95퍼센트와 5퍼센트다.",
+                 "공식 문제은행 해설 예: 냉각수 점검은 반드시 엔진이 차가울 때 한다 (43번).",
+                 "점검 문항은 공식 문제은행 해설로 익혀요. 실제 차량 정비는 이 앱의 범위가 아니에요."],
+         sourceRefs=["SRC-RULE-63", "SRC-BANK-CARE"], bankConceptIds=["vehicle_care"], conceptIds=[]),
+    dict(id="card-license", domain="면허·행정", title="운전면허의 종류와 학과시험 기준", core=True,
+         points=["운전면허는 제1종(대형·보통·소형·특수), 제2종(보통·소형·원동기장치자전거), 연습운전면허(제1종 보통연습·제2종 보통연습)로 구분한다. 면허별로 운전할 수 있는 차의 종류는 행정안전부령으로 정한다.",
+                 "학과시험: 공개된 문제은행 중 40문제, 시험시간 40분, 1종 보통 70점 이상·2종 보통 60점 이상 합격 (공단 안내).",
+                 "유형별 출제 수와 배점은 공식 자료에서 확인하지 못해 이 앱은 실전 모의고사를 잠가 두었어요."],
+         sourceRefs=["SRC-LAW-80", "SRC-KOROAD-EXAM"], bankConceptIds=["license_admin"], conceptIds=[]),
+]
+
+# ---------------- 출발과 진단: 6문항 초기 오개념 진단 ----------------
+def dq(id, based_on, prompt, choices, correct, explanation):
+    letters = "abcd"
+    ch = []
+    for i, c in enumerate(choices):
+        text, action, mc = (c + (None,))[:3]
+        d = dict(id=letters[i], text=text, action=action)
+        if mc:
+            d["misconceptionId"] = mc
+        ch.append(d)
+    sc = next(x for x in S if x["id"] == based_on)
+    return dict(id=id, basedOn=based_on, prompt=prompt, choices=ch, correctChoiceId=letters[correct], explanation=explanation, conceptIds=sc["conceptIds"])
+
+
+DIAGNOSIS = [
+    dq("dx-red-right", "sig-red-right-moving", "앞 신호가 빨간불이고 우회전 신호등은 없어요. 아직 멈추지 않았어요. 우회전하려면?",
+       [("정지선 앞에서 먼저 완전히 멈춘 뒤, 방해가 없을 때 우회전한다", "stop_then_proceed"),
+        ("보행자가 안 보이면 서행하며 바로 우회전한다", "proceed_slowly", "mc-red-right-no-stop"),
+        ("빨간불에는 녹색이 될 때까지 우회전할 수 없다", "stop_and_wait", "mc-red-right-never")], 0,
+       "시행규칙 별표2 적색 2호: 정지선 직전에서 정지한 후 다른 차마의 교통을 방해하지 않고 우회전할 수 있어요."),
+    dq("dx-yellow", "sig-yellow-before", "정지선을 넘기 전에 신호가 노란불로 바뀌었어요.",
+       [("속도를 높여 빨리 지나간다", "speed_through", "mc-yellow-means-hurry"),
+        ("정지선 직전에 정지한다", "stop_and_wait"),
+        ("평소 속도 그대로 지나간다", "proceed", "mc-yellow-means-hurry")], 1,
+       "별표2 황색 1호: 진입 전이면 정지선 직전에 정지, 이미 일부라도 진입했을 때만 신속히 교차로 밖으로."),
+    dq("dx-ped-waiting", "road-crosswalk-ped", "신호 없는 횡단보도 끝에 사람이 건너려고 서 있어요. 아직 차도에 발을 딛지 않았어요.",
+       [("아직 차도에 들어오지 않았으니 지나간다", "proceed", "mc-ped-not-yet-on-road"),
+        ("경적으로 알리고 지나간다", "horn_and_go", "mc-ped-not-yet-on-road"),
+        ("횡단보도 앞에서 일시정지한다", "stop_and_wait")], 2,
+       "도로교통법 제27조 ①: 보행자가 횡단보도를 통행하려고 하는 때에도 일시정지해요."),
+    dq("dx-school", "sz-crosswalk-empty", "어린이 보호구역 안, 신호기가 없는 횡단보도예요. 지금 보행자는 아무도 없어요.",
+       [("횡단보도 앞에서 일시정지한 뒤 지나간다", "stop_then_proceed"),
+        ("보행자가 없으니 서행하며 지나간다", "proceed_slowly", "mc-empty-crosswalk"),
+        ("제한속도 이하라면 그대로 지나간다", "proceed", "mc-empty-crosswalk")], 0,
+       "도로교통법 제27조 ⑦: 보호구역 내 신호기 없는 횡단보도 앞에서는 보행자의 횡단 여부와 관계없이 일시정지해요."),
+    dq("dx-right-car", "uns-same-time-right", "신호 없는 교차로에 오른쪽 도로의 차와 동시에 들어가려고 해요. 둘 다 직진이에요.",
+       [("내가 먼저 출발했다고 보고 서행하며 들어간다", "proceed_slowly", "mc-right-car-priority"),
+        ("오른쪽 도로의 차에 양보하고, 지나간 뒤 진행한다", "yield_then_proceed"),
+        ("경적을 울려 먼저 간다고 알린다", "horn_and_go", "mc-right-car-priority")], 1,
+       "도로교통법 제26조 ③: 동시에 들어가려고 하는 차의 운전자는 우측도로의 차에 진로를 양보해요."),
+    dq("dx-emergency", "emg-near-intersection", "교차로 바로 앞인데 뒤에서 구급차가 사이렌을 켜고 다가와요.",
+       [("그 자리에서 도로 오른쪽 가장자리로 붙어 양보한다", "pull_right_yield", "mc-emergency-same-everywhere"),
+        ("교차로를 빨리 통과해 길을 비켜 준다", "speed_through", "mc-emergency-same-everywhere"),
+        ("교차로에 들어가지 않고, 교차로를 피하여 일시정지한다", "avoid_intersection_stop")], 2,
+       "도로교통법 제29조 ④: 교차로나 그 부근에서는 교차로를 피하여 일시정지해요. 그 밖의 곳에서는 진로를 양보해요 (⑤)."),
+]
+
 PACK = dict(
-    id="kr-dev-example", version="dev-example-v1", jurisdiction="KR", effectiveFrom="2026-12-03", status="dev_example",
+    id="kr-dev-example", version="dev-example-v2", jurisdiction="KR", effectiveFrom="2026-12-03", status="dev_example",
     label="개발용 예시 · 법규 검수 필요",
     concepts=[dict(id=i, title=t, domain=d, criticalSafety=c, summary=s) for i, t, d, c, s in CONCEPTS],
     sources=SOURCES,
     zones=[dict(id=i, order=o, title=t, minutes=m, window=w, summary=s, decisionBudget=b, status=st) for i, o, t, m, w, s, b, st in ZONES],
     scenarios=S,
+    cards=CARDS,
+    diagnosis=DIAGNOSIS,
     blueprint={
         "id": "kr-car-official-profile-pending", "jurisdiction": "KR", "licenseTypes": ["KR_CLASS_1_ORDINARY", "KR_CLASS_2_ORDINARY"],
         "questionCount": 40, "durationSeconds": 2400, "passScore": {"KR_CLASS_1_ORDINARY": 70, "KR_CLASS_2_ORDINARY": 60},

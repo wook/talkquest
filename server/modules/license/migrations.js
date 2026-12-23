@@ -80,6 +80,18 @@ export const MIGRATIONS = [
        )`,
     ],
   ],
+  [
+    '002_license_diagnosis',
+    [
+      `CREATE TABLE IF NOT EXISTS license_diagnoses (
+         learner_id uuid PRIMARY KEY REFERENCES license_learners(id) ON DELETE CASCADE,
+         answers jsonb NOT NULL,
+         result jsonb NOT NULL,
+         created_at timestamptz NOT NULL DEFAULT now(),
+         updated_at timestamptz NOT NULL DEFAULT now()
+       )`,
+    ],
+  ],
 ];
 
 /** @param {{ query: (sql: string, params?: unknown[]) => Promise<{ rows: any[] }> }} db */

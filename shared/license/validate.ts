@@ -96,6 +96,41 @@ export function validatePack(pack: ContentPack): PackValidation {
   for (const z of pack.zones.filter((z) => z.status === 'playable'))
     if (!pack.scenarios.some((s) => s.zoneId === z.id)) errors.push(`zone ${z.id} is playable but has no scenarios`);
 
+  // 이론 도감 카드 (§5): 출처·개념 연결 검사
+  const cardIds = new Set<string>();
+  for (const c of pack.cards ?? []) {
+    if (cardIds.has(c.id)) errors.push(`duplicate card id: ${c.id}`);
+    cardIds.add(c.id);
+    if (!c.points.length) errors.push(`card ${c.id}: no points`);
+    if (!c.sourceRefs.length) errors.push(`card ${c.id}: no sources`);
+    for (const r of c.sourceRefs) if (!sourceIds.has(r)) errors.push(`card ${c.id}: unknown source ${r}`);
+    for (const k of c.conceptIds) if (!conceptIds.has(k)) errors.push(`card ${c.id}: unknown concept ${k}`);
+    if (!c.bankConceptIds.length) errors.push(`card ${c.id}: not linked to official bank concept tags`);
+  }
+
+  // 초기 오개념 진단 (§5): 정답 행동이 연결된 장면의 규칙 엔진 결과와 같아야 한다
+  const misconceptions = new Set(pack.scenarios.map((s) => s.misconceptionId).filter(Boolean));
+  const diagIds = new Set<string>();
+  for (const d of pack.diagnosis ?? []) {
+    if (diagIds.has(d.id)) errors.push(`duplicate diagnosis id: ${d.id}`);
+    diagIds.add(d.id);
+    const base = pack.scenarios.find((s) => s.id === d.basedOn);
+    if (!base) {
+      errors.push(`diagnosis ${d.id}: unknown scenario ${d.basedOn}`);
+      continue;
+    }
+    const required = evaluateRules(base.roadState).required;
+    const correct = d.choices.find((c) => c.id === d.correctChoiceId);
+    if (!correct) errors.push(`diagnosis ${d.id}: correct choice missing`);
+    else if (correct.action !== required) errors.push(`diagnosis ${d.id}: answer ${correct.action} disagrees with rule engine (${required})`);
+    for (const c of d.choices) {
+      if (c.id !== d.correctChoiceId && c.action === required) errors.push(`diagnosis ${d.id}: wrong choice ${c.id} is also the rule engine's answer`);
+      if (c.misconceptionId && !misconceptions.has(c.misconceptionId)) errors.push(`diagnosis ${d.id}: misconception ${c.misconceptionId} is not used by any scenario`);
+    }
+    if (new Set(d.choices.map((c) => c.id)).size !== d.choices.length) errors.push(`diagnosis ${d.id}: duplicate choice ids`);
+  }
+  if ((pack.diagnosis ?? []).length && pack.diagnosis.length !== 6) warnings.push(`diagnosis has ${pack.diagnosis.length} questions (guide: 6)`);
+
   if (proceedAnswers < Math.ceil((proceedAnswers + stopAnswers) * 0.25)) warnings.push(`answers lean to 정지: ${proceedAnswers} proceed vs ${stopAnswers} stop/yield`);
 
   return {

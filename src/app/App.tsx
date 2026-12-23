@@ -7,6 +7,8 @@ import { ProgressPage } from '../pages/ProgressPage.tsx';
 import { GaragePage } from '../pages/GaragePage.tsx';
 import { SettingsPage } from '../pages/SettingsPage.tsx';
 import { AboutPage } from '../pages/AboutPage.tsx';
+import { StartPage } from '../pages/StartPage.tsx';
+import { CardsPage } from '../pages/CardsPage.tsx';
 
 /** Router basename = Vite base without the trailing slash (guide §11). */
 export const BASENAME = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -20,6 +22,7 @@ function Shell() {
           <span aria-hidden>🚗</span> 부릉면허
         </Link>
         <nav aria-label="주요 메뉴">
+          <Link to="/cards">도감</Link>
           <Link to="/progress">진도</Link>
           <Link to="/garage">차고</Link>
           <Link to="/settings">설정</Link>
@@ -52,6 +55,9 @@ const router = createBrowserRouter(
       errorElement: <ErrorPage />,
       children: [
         { index: true, element: <HomePage /> },
+        { path: 'start', element: <StartPage /> },
+        { path: 'cards', element: <CardsPage /> },
+        { path: 'cards/:cardId', element: <CardsPage /> },
         { path: 'play/zone/:zoneId', element: <PlayPage mode="zone" /> },
         { path: 'play/bank', element: <PlayPage mode="bank" /> },
         { path: 'play/review', element: <PlayPage mode="review" /> },

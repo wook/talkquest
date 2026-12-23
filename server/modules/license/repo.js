@@ -15,6 +15,7 @@ export class MemoryRepo {
     this.progress = new Map(); // learnerId -> Map(conceptId -> row)
     this.exams = new Map();
     this.reports = [];
+    this.diagnoses = new Map();
   }
   async migrate() {
     return [];
@@ -100,7 +101,17 @@ export class MemoryRepo {
     return clone(e);
   }
   async insertReport(r) {
-    this.reports.push(clone(r));
+    this.reports.push(clone({ ...r, createdAt: Date.now() }));
+  }
+  async listSessions(learnerId) {
+    return [...this.sessions.values()].filter((s) => s.learnerId === learnerId).map(clone);
+  }
+  async getDiagnosis(learnerId) {
+    return clone(this.diagnoses.get(learnerId) ?? null);
+  }
+  async saveDiagnosis(learnerId, d) {
+    const prev = this.diagnoses.get(learnerId);
+    this.diagnoses.set(learnerId, clone({ ...d, createdAt: prev?.createdAt ?? Date.now(), updatedAt: Date.now() }));
   }
 }
 
@@ -267,6 +278,22 @@ export class PgRepo {
       JSON.stringify(result),
     ]);
     return this.getExam(id);
+  }
+  async listSessions(learnerId) {
+    const r = await this.db.query(`SELECT * FROM license_sessions WHERE learner_id = $1 ORDER BY created_at ASC LIMIT 2000`, [learnerId]);
+    return r.rows.map((row) => this.#session(row));
+  }
+  async getDiagnosis(learnerId) {
+    const r = await this.db.query(`SELECT * FROM license_diagnoses WHERE learner_id = $1`, [learnerId]);
+    const row = r.rows[0];
+    return row ? { answers: row.answers, result: row.result, createdAt: ms(row.created_at), updatedAt: ms(row.updated_at) } : null;
+  }
+  async saveDiagnosis(learnerId, d) {
+    await this.db.query(
+      `INSERT INTO license_diagnoses (learner_id, answers, result) VALUES ($1, $2::jsonb, $3::jsonb)
+       ON CONFLICT (learner_id) DO UPDATE SET answers = EXCLUDED.answers, result = EXCLUDED.result, updated_at = now()`,
+      [learnerId, JSON.stringify(d.answers), JSON.stringify(d.result)],
+    );
   }
   async insertReport(r) {
     await this.db.query(

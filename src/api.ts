@@ -83,6 +83,41 @@ export interface Course {
     practice: { available: boolean; questionCount: number; durationSeconds: number };
   };
   learner: { id: string; licenseType: LicenseType } | null;
+  diagnosis: { questionCount: number; done: boolean; weakConceptIds: string[]; recommendedZoneId: string | null };
+  cards: { count: number };
+  time: StudyTime | null;
+}
+export interface StudyTime {
+  activeSeconds: number;
+  elapsedSeconds: number;
+  learningBudgetSeconds: number;
+  note: string;
+}
+export interface DiagnosisQuestion {
+  id: string;
+  prompt: string;
+  conditionLines: string[];
+  choices: { id: string; text: string }[];
+}
+export interface DiagnosisResult {
+  correct: number;
+  total: number;
+  items: { id: string; selected: string; correct: boolean; correctChoiceId: string; explanation: string; misconceptionId: string | null }[];
+  weakConcepts: { id: string; title: string }[];
+  recommendedZoneId: string;
+  note: string;
+}
+export interface TheoryCardView {
+  id: string;
+  domain: string;
+  title: string;
+  points: string[];
+  core: boolean;
+  bankConceptIds: string[];
+  conceptIds: string[];
+  bankCount: number;
+  scenarioCount: number;
+  sources: SourceRef[];
 }
 export interface PublicBankItem {
   id: string;
@@ -110,7 +145,7 @@ export interface SessionInfo {
 }
 export type NextResponse =
   | { session: SessionInfo; done: true; summary: { answered: number; correct: number; activeSeconds: number } }
-  | { session: SessionInfo; done: false; kind: 'scenario'; scenario: PublicScenario; retryOf?: string | null }
+  | { session: SessionInfo; done: false; kind: 'scenario'; scenario: PublicScenario; retryOf?: string | null; reviewDue?: { conceptId: string; title: string; step: string } | null }
   | { session: SessionInfo; done: false; kind: 'bank'; item: PublicBankItem; retryOf?: string | null };
 
 export interface QuestionResult {
@@ -161,6 +196,16 @@ export const api = {
   exam: (id: string) => call<ExamView>('GET', `/exams/${id}`),
   answerExam: (id: string, itemId: string, choiceIds: string[]) => call<{ ok: boolean }>('PUT', `/exams/${id}/answers/${encodeURIComponent(itemId)}`, { choiceIds }),
   submitExam: (id: string) => call<ExamView>('POST', `/exams/${id}/submit`),
+  heartbeat: (sessionId: string, seq: number, activeMs: number, keepalive = false) =>
+    fetch(`${API}/learning-sessions/${sessionId}/heartbeat`, {
+      method: 'POST',
+      keepalive,
+      headers: { 'content-type': 'application/json', authorization: `Bearer ${getToken() ?? ''}` },
+      body: JSON.stringify({ seq, activeMs }),
+    }).then((r) => r.ok),
+  diagnosis: () => call<{ questions: DiagnosisQuestion[]; result: DiagnosisResult | null }>('GET', '/diagnosis'),
+  submitDiagnosis: (answers: Record<string, string>, certainty: Record<string, 'sure' | 'unsure'>) => call<DiagnosisResult>('POST', '/diagnosis', { answers, certainty }),
+  cards: () => call<{ domains: { domain: string; cards: TheoryCardView[] }[]; count: number; note: string }>('GET', '/cards', undefined, false),
   report: (body: { itemKind: 'scenario' | 'bank'; itemId: string; reason: string; note?: string }) => call('POST', '/content-reports', body),
 };
 
@@ -169,6 +214,8 @@ export interface Progress {
   bank: { answered: number; correctNow: number; toReview: number; totalUsable: number };
   scenarios: { answered: number; total: number };
   activeSeconds: number;
+  time: StudyTime;
+  schedule: { conceptId: string; title: string; state: string; label: string; step: string; dueAt: number; dueInSeconds: number }[];
   exams: { id: string; submittedAt: number; correct: number; total: number; practiceRate: number }[];
   note: string;
 }

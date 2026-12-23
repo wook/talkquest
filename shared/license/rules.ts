@@ -23,6 +23,8 @@ function result(required: ActionId, ruleIds: string[], checks: string[], allowed
     'avoid_intersection_stop',
     'keep_lane',
     'change_lane_with_signal',
+    'fasten_seatbelts',
+    'slow_down',
     'speed_through',
     'horn_and_go',
   ];
@@ -34,6 +36,7 @@ function pedsPresent(s: RoadState, loc: string): boolean {
 }
 
 export function evaluateRules(s: RoadState): RuleEvaluation {
+  if (s.templateId === 'pre_drive') return preDrive(s);
   // 0. Emergency vehicle has priority over everything below (제29조 ④⑤)
   const ambulance = s.vehicles.find((v) => v.kind === 'ambulance' && v.sirenOn);
   if (ambulance) {
@@ -60,6 +63,26 @@ export function evaluateRules(s: RoadState): RuleEvaluation {
     case 'highway_merge':
       return merge(s);
   }
+  return result('stop_and_wait', [], ['알 수 없는 장면']);
+}
+
+/** 출발 전: 모든 좌석 안전띠(제50조 ①) · 정차 후 문 열기: 안전 확인(제49조 ① 7호) */
+function preDrive(s: RoadState): RuleEvaluation {
+  const cabin = s.cabin ?? { purpose: 'depart', occupants: [] };
+  if (cabin.purpose === 'exit') {
+    if (s.vehicles.some((v) => v.from === 'behind' && v.state === 'approaching')) return result('stop_and_wait', ['LAW-49-1-7'], ['뒤에서 오는 자전거·차', '문을 열기 전 안전 확인']);
+    return result('proceed', ['LAW-49-1-7'], ['뒤쪽 확인', '동승자 하차 방향']);
+  }
+  const unsafe = cabin.occupants.some((o) => !o.belted || (o.kind === 'infant' && !o.childSeat));
+  if (unsafe) return result('fasten_seatbelts', ['LAW-50-1'], ['모든 좌석의 안전띠', '영유아는 유아보호용 장구']);
+  return result('proceed_slowly', ['LAW-50-1'], ['모든 좌석 안전띠 착용 확인', '출발 전 주변 확인']);
+}
+
+/** 시행규칙 제19조 ②1: 비가 내려 노면이 젖어 있으면 최고속도의 100분의 20을 줄인 속도 */
+function effectiveLimit(s: RoadState): number | null {
+  const sign = s.signs.find((g) => g.kind === 'speed_limit' && g.value !== undefined);
+  if (!sign || sign.value === undefined) return null;
+  return s.conditions.weather === 'rain' ? Math.round(sign.value * 0.8) : sign.value;
 }
 
 function signalIntersection(s: RoadState): RuleEvaluation {
@@ -106,7 +129,11 @@ function signalIntersection(s: RoadState): RuleEvaluation {
 }
 
 function unsignalIntersection(s: RoadState): RuleEvaluation {
-  if (s.signs.some((g) => g.kind === 'stop') && s.ego.position !== 'stopped_at_line') return result('stop_then_proceed', ['LAW-25-6'], ['일시정지 표지', '다른 차의 진행']);
+  const stopSign = s.signs.some((g) => g.kind === 'stop');
+  if (stopSign && s.ego.position !== 'stopped_at_line') return result('stop_then_proceed', ['LAW-25-6', 'LAW-31-2'], ['일시정지 표지', '다른 차의 진행']);
+  // 일시정지 표지 쪽 차는 멈춘 뒤에도 교차 도로 차의 진행을 방해하지 않는다 (제25조 ⑥)
+  if (stopSign && s.vehicles.some((o) => (o.from === 'left' || o.from === 'right') && o.state !== 'queued_beyond'))
+    return result('yield_then_proceed', ['LAW-25-6'], ['교차 도로에서 오는 차']);
   if (pedsPresent(s, 'near') || pedsPresent(s, 'after_turn')) return result('stop_and_wait', ['LAW-27-1'], ['횡단보도 보행자']);
   if (s.vehicles.some((o) => o.state === 'in_intersection')) return result('yield_then_proceed', ['LAW-26-1'], ['이미 교차로에 들어간 차']);
   if (s.ego.intent === 'left' && s.vehicles.some((o) => o.from === 'ahead' && (o.intent === 'straight' || o.intent === 'right') && o.state !== 'queued_beyond'))
@@ -128,8 +155,8 @@ function road(s: RoadState): RuleEvaluation {
     const unsignalized = mid.every((c) => c.signal === 'none');
     if (pedsPresent(s, 'midblock')) return result('stop_and_wait', ['LAW-27-1'], ['횡단보도를 건너거나 건너려는 보행자']);
     if (s.zone === 'school' && unsignalized) return result('stop_then_proceed', ['LAW-27-7'], ['보호구역 안 신호 없는 횡단보도', '보행자 유무와 관계없음']);
-    if (s.zone === 'school' && s.signs.some((g) => g.kind === 'speed_limit' && g.value !== undefined && s.ego.speedKmh > g.value))
-      return result('proceed_slowly', ['LAW-12-1'], ['보호구역 제한속도']);
+    const lim = effectiveLimit(s);
+    if (lim !== null && s.ego.speedKmh > lim) return result('slow_down', [s.zone === 'school' ? 'LAW-12-1' : 'RULE-19'], ['제한속도']);
     return result('proceed', ['LAW-27-1'], ['횡단보도 주변 보행자', '가려진 곳']);
   }
   if (s.ego.intent === 'lane_change_left') {
@@ -137,8 +164,11 @@ function road(s: RoadState): RuleEvaluation {
     if (s.vehicles.some((o) => o.state === 'adjacent_lane')) return result('keep_lane', ['LAW-19-3'], ['옆 차로에서 오는 차']);
     return result('change_lane_with_signal', ['LAW-38-1', 'LAW-19-3'], ['방향지시등', '사각지대']);
   }
-  if (s.zone === 'school' && s.signs.some((g) => g.kind === 'speed_limit' && g.value !== undefined && s.ego.speedKmh > g.value))
-    return result('proceed_slowly', ['LAW-12-1'], ['보호구역 제한속도']);
+  // 같은 차로 앞차와의 안전거리 (제19조 ①)
+  if (s.vehicles.some((o) => o.from === 'ahead' && o.state === 'close_ahead')) return result('slow_down', ['LAW-19-1'], ['앞차가 갑자기 멈출 때 피할 수 있는 거리']);
+  const lim = effectiveLimit(s);
+  if (lim !== null && s.ego.speedKmh > lim)
+    return result('slow_down', s.zone === 'school' ? ['LAW-12-1'] : s.conditions.weather === 'rain' ? ['RULE-19-2-1'] : ['RULE-19-1'], s.conditions.weather === 'rain' ? ['비에 젖은 노면: 최고속도의 20% 감속'] : ['제한속도 표지']);
   return result('proceed', [], ['전방 상황']);
 }
 
@@ -185,11 +215,22 @@ const VSTATE_TEXT: Record<string, string> = {
   queued_beyond: '교차로 건너편에 줄지어 정체',
   adjacent_lane: '바로 옆 차로에 나란히',
   gap_available: '앞뒤 간격이 충분함',
+  close_ahead: '바로 앞에 바짝 붙어 있음 (간격이 매우 좁음)',
+  far_ahead: '앞쪽 멀리 있음 (간격이 충분함)',
 };
+const SEAT_TEXT: Record<string, string> = { driver: '운전석', front: '조수석', rear_left: '뒷좌석 왼쪽', rear_right: '뒷좌석 오른쪽' };
 const KIND_TEXT: Record<string, string> = { car: '승용차', bus: '버스', truck: '트럭', ambulance: '구급차', bike: '자전거' };
 
 export function conditionLines(s: RoadState): string[] {
   const lines: string[] = [];
+  if (s.templateId === 'pre_drive') {
+    const c = s.cabin;
+    lines.push(c?.purpose === 'exit' ? '내 차: 도로 오른쪽 가장자리에 정차함 · 문을 열고 내리려 함' : '내 차: 출발 전 · 시동을 걸고 막 출발하려 함');
+    for (const o of c?.occupants ?? [])
+      lines.push(`${SEAT_TEXT[o.seat]}: ${o.kind === 'infant' ? `영유아 · 유아보호용 장구 ${o.childSeat ? '장착함' : '없음'}` : '어른'} · 안전띠 ${o.belted ? '맴 ✓' : '안 맴 ✕'}`);
+    for (const v of s.vehicles) lines.push(`${FROM_TEXT[v.from]}의 ${KIND_TEXT[v.kind]}: ${VSTATE_TEXT[v.state]}`);
+    return lines;
+  }
   lines.push(`내 차: ${INTENT_TEXT[s.ego.intent]} · ${POS_TEXT[s.ego.position]} · ${s.ego.speedKmh}km/h`);
   if (s.templateId === 'signal_intersection') {
     lines.push(`전방 차량 신호: ${SIGNAL_TEXT[s.signals.vehicle]}`);
@@ -203,7 +244,10 @@ export function conditionLines(s: RoadState): string[] {
     const sig = c.signal === 'none' ? '보행 신호 없음' : `보행 신호 ${c.signal === 'green' ? '녹색' : c.signal === 'red' ? '적색' : '녹색 점멸'}`;
     lines.push(`${CW_TEXT[c.location]}: ${sig} · ${peds}`);
   }
-  for (const v of s.vehicles) lines.push(`${FROM_TEXT[v.from]}의 ${KIND_TEXT[v.kind]}: ${VSTATE_TEXT[v.state]}${v.sirenOn ? ' · 경광등·사이렌 작동' : ''}`);
+  for (const v of s.vehicles) {
+    const lead = v.state === 'close_ahead' || v.state === 'far_ahead';
+    lines.push(`${lead ? '같은 차로 앞차' : `${FROM_TEXT[v.from]}의 ${KIND_TEXT[v.kind]}`}: ${VSTATE_TEXT[v.state]}${v.sirenOn ? ' · 경광등·사이렌 작동' : ''}`);
+  }
   for (const g of s.signs) {
     if (g.kind === 'school_zone') lines.push('표지: 어린이 보호구역');
     if (g.kind === 'speed_limit') lines.push(`표지: 제한속도 ${g.value}km/h`);
@@ -215,7 +259,7 @@ export function conditionLines(s: RoadState): string[] {
   if (s.officer?.present) lines.push(`경찰공무원 수신호: ${s.officer.gesture === 'stop' ? '정지 지시' : '진행 지시'}`);
   if (s.templateId === 'signal_intersection' && !s.exitClear) lines.push('교차로 건너편: 정체로 빈 공간 없음');
   if (s.zone === 'school' && !s.signs.some((g) => g.kind === 'school_zone')) lines.push('구역: 어린이 보호구역');
-  if (s.conditions.weather === 'rain') lines.push('날씨: 비');
+  if (s.conditions.weather === 'rain') lines.push('날씨: 비 (노면이 젖어 있음)');
   if (s.conditions.time === 'night') lines.push('시간: 야간');
   return lines;
 }

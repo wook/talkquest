@@ -1,16 +1,19 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { ApiError, api, ensureGuest, flushQueue, newEventId, submitAttempt, type AttemptResponse, type NextResponse } from '../api.ts';
 import { Choices } from '../components/Choices.tsx';
 import { RoadView, type RoadViewHandle } from '../game/RoadView.tsx';
 import { useSettings } from '../app/settings.ts';
+import { resetItemTimer, takeItemMs, trackSession } from '../app/activeTime.ts';
 import type { ActionId } from '../../shared/license/types.ts';
 
 type Item = Extract<NextResponse, { done: false }>;
-const TITLE: Record<string, string> = { signal: '신호 거리', intersection: '교차로 마을', local: '생활 도로', hazard: '위험 예측 코스' };
+const TITLE: Record<string, string> = { start: '출발과 진단 · 튜토리얼', prep: '운전 준비 마을', signal: '신호 거리', intersection: '교차로 마을', local: '생활 도로', hazard: '위험 예측 코스' };
 
 export function PlayPage({ mode }: { mode: 'zone' | 'bank' | 'review' }) {
   const { zoneId } = useParams();
+  const [search] = useSearchParams();
+  const conceptParam = search.get('concept') ?? undefined;
   const settings = useSettings();
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [item, setItem] = useState<Item | null>(null);
@@ -38,6 +41,7 @@ export function PlayPage({ mode }: { mode: 'zone' | 'bank' | 'review' }) {
     setShowSources(false);
     setReported(false);
     shownAt.current = Date.now();
+    resetItemTimer();
   };
 
   const loadNext = useCallback(async (sid: string, variantOf?: string) => {
@@ -60,13 +64,15 @@ export function PlayPage({ mode }: { mode: 'zone' | 'bank' | 'review' }) {
 
   useEffect(() => {
     let cancelled = false;
+    let stopTracking: (() => void) | null = null;
     (async () => {
       try {
         await ensureGuest();
         await flushQueue();
-        const s = await api.startSession(mode === 'zone' ? { mode, zoneId } : { mode });
+        const s = await api.startSession(mode === 'zone' ? { mode, zoneId } : mode === 'bank' && conceptParam ? { mode, conceptId: conceptParam } : { mode });
         if (cancelled) return;
         setSessionId(s.id);
+        stopTracking = trackSession(s.id);
         await loadNext(s.id);
       } catch (e) {
         if (!cancelled) setError(e instanceof ApiError && e.message !== e.code ? e.message : '학습을 시작하지 못했어요.');
@@ -74,8 +80,9 @@ export function PlayPage({ mode }: { mode: 'zone' | 'bank' | 'review' }) {
     })();
     return () => {
       cancelled = true;
+      stopTracking?.();
     };
-  }, [mode, zoneId, loadNext]);
+  }, [mode, zoneId, conceptParam, loadNext]);
 
   const questions =
     item?.kind === 'scenario'
@@ -96,7 +103,7 @@ export function PlayPage({ mode }: { mode: 'zone' | 'bank' | 'review' }) {
       answers,
       hintUsed,
       certainty,
-      activeMs: Date.now() - shownAt.current,
+      activeMs: takeItemMs(),
     };
     setBusy(true);
     setError(null);
@@ -134,7 +141,7 @@ export function PlayPage({ mode }: { mode: 'zone' | 'bank' | 'review' }) {
     return () => window.removeEventListener('keydown', on);
   });
 
-  const zoneTitle = mode === 'zone' ? (TITLE[zoneId ?? ''] ?? '코스') : mode === 'bank' ? '공식 문항 연습' : '약점 정비소';
+  const zoneTitle = mode === 'zone' ? (TITLE[zoneId ?? ''] ?? '코스') : mode === 'bank' ? (conceptParam ? '공식 문항 연습 · 도감 연결' : '공식 문항 연습') : '약점 정비소';
   const progress = feedback?.session ?? item?.session ?? done?.session;
 
   return (
@@ -185,6 +192,11 @@ export function PlayPage({ mode }: { mode: 'zone' | 'bank' | 'review' }) {
         <section className="scene">
           <p className="badge dev">{item.scenario.label}</p>
           {item.retryOf && <p className="retry-note">조건이 바뀐 장면이에요. 같은 원칙을 다시 적용해 보세요.</p>}
+          {item.reviewDue && (
+            <p className="retry-note" data-testid="review-due">
+              🔧 약점 정비소 예약 복습 ({item.reviewDue.step}): {item.reviewDue.title}
+            </p>
+          )}
           <h2 className="scene-title">{item.scenario.title}</h2>
           <RoadView ref={road} roadState={item.scenario.roadState} carColor={settings.carColor} reducedMotion={settings.reducedMotion} label={`${item.scenario.title}: ${item.scenario.conditionLines.join(', ')}`} />
           <details className="conditions" open>

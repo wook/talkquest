@@ -129,3 +129,16 @@ export function finalizeBank(bank: QuestionBank): QuestionBank {
 export function normalizePrompt(t: string): string {
   return t.replace(/\s+/g, ' ').replace(/[“”"']/g, '').trim();
 }
+
+/**
+ * Extra concept tags added at load time (additive; stored conceptIds are never rewritten).
+ * Links 이론 도감 cards to official items whose keyword tags did not exist at import time.
+ */
+const EXTRA_TAGS: [string, RegExp][] = [
+  ['stop_sign', /일시정지\s*표지|규제표지\s*227/],
+  ['seatbelt_phone', /안전띠|유아보호용|휴대용\s*전화|휴대전화|영상표시장치/],
+];
+export function extraConceptTags(item: Pick<BankItem, 'prompt' | 'explanation' | 'choices'>): string[] {
+  const text = `${item.prompt} ${item.choices.map((c) => c.text).join(' ')} ${item.explanation}`;
+  return EXTRA_TAGS.filter(([, re]) => re.test(text)).map(([id]) => id);
+}

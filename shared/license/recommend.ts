@@ -9,9 +9,11 @@ export interface RecommendContext {
   recentFamilies: string[];
   /** misconceptions the learner got wrong while saying "확신해요" */
   confidentWrong: Set<string>;
+  /** concepts the 초기 진단 found weak (optional) */
+  diagnosed?: Set<string>;
 }
 
-export const WEIGHTS = { recentWrong: 4, critical: 2, overdue: 1.5, unseenConcept: 2, confidentWrong: 2, recentFamily: 5, attempted: 3 };
+export const WEIGHTS = { recentWrong: 4, critical: 2, overdue: 1.5, unseenConcept: 2, confidentWrong: 2, diagnosed: 2, recentFamily: 5, attempted: 3 };
 
 /**
  * 우선순위 = 최근 오답 + 핵심 안전 개념 + 복습 예정 시각 초과 + 아직 만나지 않은 개념 − 최근 같은 장면군 노출
@@ -40,6 +42,10 @@ export function scoreScenario(s: Scenario, ctx: RecommendContext): { score: numb
   if (s.misconceptionId && ctx.confidentWrong.has(s.misconceptionId)) {
     score += WEIGHTS.confidentWrong;
     reasons.push('confident_wrong');
+  }
+  if (ctx.diagnosed && s.conceptIds.some((c) => ctx.diagnosed!.has(c))) {
+    score += WEIGHTS.diagnosed;
+    reasons.push('diagnosis_weak');
   }
   if (ctx.recentFamilies.slice(-3).includes(s.familyId)) {
     score -= WEIGHTS.recentFamily;

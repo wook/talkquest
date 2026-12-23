@@ -65,11 +65,22 @@ export function HomePage() {
         <>
           <section aria-labelledby="map-title">
             <h2 id="map-title">120분 코스 지도</h2>
-            <p className="muted small">학습 80분 + 평가 40분 설계안이에요. 지금은 일부 구간만 열려 있어요.</p>
+            <p className="muted small">학습 80분 + 평가 40분 설계안이에요. 모든 구간이 열려 있고, 순서대로 가지 않아도 돼요.</p>
+            {course.time && (
+              <p className="small" data-testid="study-time">
+                ⏱ 학습 시간 약 {Math.round(course.time.activeSeconds / 60)}분 / 학습 구간 {Math.round(course.time.learningBudgetSeconds / 60)}분
+                {course.time.activeSeconds >= course.time.learningBudgetSeconds && ' · 80분이 지났어요. 약점이 남아 있어도 최종 평가에 도전할 수 있어요.'}
+              </p>
+            )}
+            {course.diagnosis.done && course.diagnosis.recommendedZoneId && (
+              <p className="small">
+                진단 추천: <Link to={`/play/zone/${course.diagnosis.recommendedZoneId}`}>{course.zones.find((z) => z.id === course.diagnosis.recommendedZoneId)?.title}</Link>부터
+              </p>
+            )}
             <ol className="course-map">
               {course.zones.map((z) => {
                 const href =
-                  z.status === 'playable' ? `/play/zone/${z.id}` : z.status === 'review' ? '/play/review' : z.status === 'assessment' ? '/exam' : null;
+                  z.id === 'start' ? '/start' : z.status === 'playable' ? `/play/zone/${z.id}` : z.status === 'review' ? '/play/review' : z.status === 'assessment' ? '/exam' : null;
                 const body = (
                   <>
                     <span className="zone-icon" aria-hidden>
@@ -82,7 +93,7 @@ export function HomePage() {
                       <span className="zone-sum">{z.summary}</span>
                       {z.status === 'playable' && (
                         <span className="zone-meta">
-                          장면 {z.completedCount}/{z.scenarioCount}
+                          {z.id === 'start' ? `진단 ${course.diagnosis.done ? '완료' : `${course.diagnosis.questionCount}문항`} · 튜토리얼 ${z.completedCount}/${z.scenarioCount}` : `장면 ${z.completedCount}/${z.scenarioCount}`}
                         </span>
                       )}
                     </span>
@@ -104,6 +115,14 @@ export function HomePage() {
                 );
               })}
             </ol>
+          </section>
+
+          <section className="card">
+            <h2>이론 도감 · 핵심 카드</h2>
+            <p className="small">회전교차로·고속도로·주정차·악조건·운전자 의무·사고·면허까지, 법령 원문에서 옮긴 핵심 카드 {course.cards.count}장과 연결된 공식 문항으로 120분 코스 밖의 범위도 익혀요.</p>
+            <Link className="btn" to="/cards" data-testid="open-cards">
+              이론 도감 열기
+            </Link>
           </section>
 
           {bank && (

@@ -1,12 +1,14 @@
 import { expect, test } from '@playwright/test';
 import { answerCurrent } from './helpers';
 
-test('root redirects to the game and the course map shows open and coming-soon zones', async ({ page }) => {
+test('root redirects to the game and every zone on the course map is open', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/\/games\/license\/$/);
   await expect(page.getByRole('heading', { name: '120분 코스 지도' })).toBeVisible();
   await expect(page.getByTestId('zone-signal')).toBeVisible();
-  await expect(page.getByText('준비 중').first()).toBeVisible();
+  await expect(page.getByTestId('zone-start')).toBeVisible();
+  await expect(page.getByTestId('zone-prep')).toBeVisible();
+  await expect(page.locator('.zone-badge.coming_soon')).toHaveCount(0);
   await expect(page.getByText('공식 문제은행 (2026-11-30 시행)').first()).toBeVisible();
 });
 

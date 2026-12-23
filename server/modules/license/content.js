@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { validatePack, toPublicScenario } from '../../../shared/license/validate.ts';
 import { conditionLines } from '../../../shared/license/rules.ts';
-import { isUsable, validateBank, OFFICIAL_BANK_LABEL } from '../../../shared/license/bank.ts';
+import { isUsable, validateBank, OFFICIAL_BANK_LABEL, extraConceptTags } from '../../../shared/license/bank.ts';
 
 const ROOT = new URL('../../../content/license/', import.meta.url).pathname;
 
@@ -26,7 +26,8 @@ export function loadContent({ root = ROOT, basePath = '/games/license/' } = {}) 
     bankReports.push({ id: bank.id, source: bank.source, report });
     for (const item of bank.items) {
       const issues = itemIssues.get(item.id) ?? [];
-      bankItems.push({ ...item, issues, usable: isUsable(item, issues) });
+      const conceptIds = [...new Set([...item.conceptIds, ...extraConceptTags(item)])];
+      bankItems.push({ ...item, conceptIds, issues, usable: isUsable(item, issues) });
     }
   }
   const usableBank = bankItems.filter((i) => i.usable);
