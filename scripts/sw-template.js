@@ -35,7 +35,16 @@ self.addEventListener('fetch', (event) => {
     return;
   }
   if (url.pathname.startsWith(SCOPE + 'assets/') || SHELL.includes(url.pathname)) {
-    event.respondWith((async () => (await caches.match(req, { cacheName: CACHE })) || fetch(req))());
+    event.respondWith(
+      (async () => {
+        const hit = await caches.match(req, { cacheName: CACHE });
+        if (hit) return hit;
+        const res = await fetch(req);
+        // hashed static chunks fetched later (e.g. Phaser) join the same versioned shell cache
+        if (res.ok && url.pathname.startsWith(SCOPE + 'assets/')) (await caches.open(CACHE)).put(req, res.clone());
+        return res;
+      })(),
+    );
   }
 });
 

@@ -22,8 +22,9 @@
     "bank:import": "python3 content/license/tools/import_bank.py",
     "bank:finalize": "node scripts/bank-finalize.mjs",
     "check": "npm run typecheck && npm run test && npm run content:validate",
-    "verify": "npm run lint && npm run check && npm run build",
-    "heroku:check": "bash scripts/heroku-build-check.sh"
+    "verify": "npm run lint && npm run check && npm run build && npm run perf:check",
+    "heroku:check": "bash scripts/heroku-build-check.sh",
+    "perf:check": "node scripts/check-bundle.mjs"
   },
   "dependencies": {
     "express": "^5.3.0",

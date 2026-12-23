@@ -28,7 +28,8 @@ function serviceWorker(): Plugin {
     apply: 'build',
     generateBundle(_opts, bundle) {
       const pack = JSON.parse(readFileSync(new URL('./content/license/packs/dev-example-v1.json', import.meta.url), 'utf8')) as { version: string };
-      const files = Object.keys(bundle).filter((f) => /^assets\/.+\.(js|css)$/.test(f) && !/AdminPage/.test(f));
+      // Phaser (≈1.2 MB) is not precached: it stays lazy and is cached at runtime when a road scene first opens
+      const files = Object.keys(bundle).filter((f) => /^assets\/.+\.(js|css)$/.test(f) && !/AdminPage|phaser/.test(f));
       const shell = ['', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', ...files].map((f) => BASE + f);
       const build = createHash('sha256').update(files.sort().join('|')).digest('hex').slice(0, 10);
       const src = readFileSync(new URL('./scripts/sw-template.js', import.meta.url), 'utf8')

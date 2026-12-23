@@ -82,7 +82,7 @@ main { padding-top: 10px; }
 .roadview-canvas canvas { display: block; width: 100% !important; height: auto !important; }
 .roadview-note { position: absolute; inset: auto 0 0 0; padding: 6px 10px; background: #ffffffd0; font-size: 0.85rem; }
 .conditions { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 6px 12px; margin-top: 8px; }
-.conditions summary { min-height: 40px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.conditions summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
 .conditions ul { margin: 0 0 6px; padding-left: 18px; }
 .pause-note { font-weight: 700; color: #6a1b9a; margin: 8px 0 0; }
 .bank-media { display: block; width: 100%; max-width: 560px; border-radius: 12px; border: 1px solid var(--line); margin: 8px 0; background: #fff; }
@@ -166,3 +166,4 @@ main { padding-top: 10px; }
 .legal ul { padding-left: 18px; }
 .transfer-code strong { font-family: ui-monospace, Menlo, monospace; font-size: 1.4rem; letter-spacing: 0.08em; }
 .video-note { background: #fffde7; border: 1px solid #ffe082; border-radius: 12px; padding: 8px 10px; }
+summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
