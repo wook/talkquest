@@ -166,8 +166,14 @@ export interface SourceRef {
   verification?: string;
 }
 export type AttemptResult =
-  | { kind: 'scenario'; chosenAction: string; correctAction: string; actionCorrect: boolean; reasonCorrect: boolean; allCorrect: boolean; questions: QuestionResult[]; outcome: string; sources: SourceRef[]; variantAvailable: boolean; label: string }
+  | { kind: 'scenario'; chosenAction: string; correctAction: string; actionCorrect: boolean; reasonCorrect: boolean; allCorrect: boolean; questions: QuestionResult[]; outcome: string; sources: SourceRef[]; variantAvailable: boolean; label: string; legal?: LegalView | null }
   | { kind: 'bank'; correct: boolean; selected: string[]; correctChoiceIds: string[]; explanation: string; explanationLabel: string; sources: SourceRef[]; label: string };
+export interface LegalView {
+  status: string;
+  checkedAt: string;
+  checkedBy: string;
+  refs: { sourceId: string; article: string; quote: string; sourceTitle?: string; url?: string }[];
+}
 export interface AttemptResponse {
   duplicate: boolean;
   result: AttemptResult;

@@ -321,6 +321,20 @@ export function PlayPage({ mode }: { mode: 'zone' | 'bank' | 'review' }) {
           <button type="button" className="link" onClick={() => setShowSources(!showSources)} aria-expanded={showSources}>
             근거와 출처 {showSources ? '접기' : '펼치기'}
           </button>
+          {showSources && feedback.result.kind === 'scenario' && feedback.result.legal && (
+            <div className="legal small" data-testid="legal-refs">
+              <p className="muted">
+                법령 대조: {feedback.result.legal.checkedBy} ({feedback.result.legal.checkedAt}) · 법규 전문가 검수 전이에요.
+              </p>
+              <ul>
+                {feedback.result.legal.refs.map((r) => (
+                  <li key={r.sourceId + r.article}>
+                    <strong>{r.article}</strong> “{r.quote}”
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
           {showSources && (
             <ul className="sources small">
               {feedback.result.sources.map((s) => (

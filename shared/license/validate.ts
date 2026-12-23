@@ -51,6 +51,22 @@ export function validatePack(pack: ContentPack): PackValidation {
     if (!s.questions.some((q) => q.kind === 'action')) errors.push(`${at}: needs an action question`);
     if (!s.questions.some((q) => q.kind === 'reason')) errors.push(`${at}: needs a reason question`);
     if (!s.hint.trim()) errors.push(`${at}: missing hint`);
+    // 법령 대조 기록: 공개 장면은 원문을 연 출처의 조항·원문 구절이 있어야 한다 (사람 전문가 검수와는 별개)
+    if (s.status === 'published') {
+      const lr = s.legalReview;
+      if (!lr || lr.status !== 'ai_first_check_done') errors.push(`${at}: published without a legal check (hide it as 자료 점검 중)`);
+      else {
+        if (!lr.refs.length) errors.push(`${at}: legal check has no references`);
+        for (const r of lr.refs) {
+          const src = pack.sources.find((x) => x.id === r.sourceId);
+          if (!src) errors.push(`${at}: legal ref to unknown source ${r.sourceId}`);
+          else if (src.verification !== 'fetched_and_checked') errors.push(`${at}: legal ref ${r.sourceId} was not opened and checked`);
+          if (!r.article.trim() || !r.quote.trim()) errors.push(`${at}: legal ref ${r.sourceId} lacks article or quote`);
+          if (!s.sourceRefs.includes(r.sourceId)) errors.push(`${at}: legal ref ${r.sourceId} missing from sourceRefs`);
+        }
+      }
+      if (s.review.factualStatus === 'reviewed') errors.push(`${at}: 'reviewed' needs a human expert record, not set by tooling`);
+    } else if (!s.withdrawnReason) errors.push(`${at}: withdrawn without a reason`);
 
     const evaluation = evaluateRules(s.roadState);
     for (const q of s.questions) {
@@ -159,7 +175,7 @@ export function toPublicScenario(s: Scenario, conditionLines: string[]) {
     roadState: s.roadState,
     conceptIds: s.conceptIds,
     hint: s.hint,
-    label: `${s.review.label} · 법규 검수 필요`,
+    label: scenarioLabel(s),
     conditionLines,
     questions: s.questions.map((q) => ({
       id: q.id,
@@ -172,4 +188,9 @@ export function toPublicScenario(s: Scenario, conditionLines: string[]) {
       choices: q.choices.map((c) => ({ id: c.id, text: c.text })),
     })),
   };
+}
+
+/** 화면 라벨: AI 1차 대조만 했고 사람 전문가 검수 전임을 그대로 밝힌다. */
+export function scenarioLabel(s: Scenario): string {
+  return s.review.factualStatus === 'ai_first_check_needs_expert' ? `${s.review.label} · AI 1차 법령 대조 · 전문가 검수 필요` : `${s.review.label} · 법규 검수 필요`;
 }

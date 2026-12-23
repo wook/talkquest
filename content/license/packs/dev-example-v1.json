@@ -184,7 +184,7 @@
    "retrievedAt": "2026-12-23",
    "rightsStatus": "fact_reference_only",
    "verification": "fetched_and_checked",
-   "evidence": "녹색·황색·적색 등화, 황색·적색 점멸, 우회전 삼색등 문언"
+   "evidence": "별표2 원문 파일 (녹색·황색·적색 등화, 점멸, 화살표, 비고 3 우회전 삼색등) · 2026-12-23 다시 열어 대조"
   },
   {
    "id": "SRC-LAW-25",
@@ -195,7 +195,7 @@
    "effectiveFrom": "2026-12-03",
    "rightsStatus": "fact_reference_only",
    "verification": "fetched_and_checked",
-   "evidence": "조문 본문"
+   "evidence": "조문 본문 · 2026-12-23 도로교통법 전문(lsiSeq=286419, 시행 2026.12.3.)으로 다시 대조"
   },
   {
    "id": "SRC-LAW-25-2",
@@ -205,7 +205,7 @@
    "retrievedAt": "2026-12-23",
    "rightsStatus": "fact_reference_only",
    "verification": "fetched_and_checked",
-   "evidence": "①반시계방향 ②진입 시 서행·일시정지, 진행 중인 차에 양보"
+   "evidence": "조문 본문 · 2026-12-23 도로교통법 전문(lsiSeq=286419, 시행 2026.12.3.)으로 다시 대조"
   },
   {
    "id": "SRC-LAW-26",
@@ -216,7 +216,7 @@
    "effectiveFrom": "2026-12-03",
    "rightsStatus": "fact_reference_only",
    "verification": "fetched_and_checked",
-   "evidence": "①이미 진입한 차 ③동시 진입 시 우측도로 차 ④좌회전 차는 직진·우회전 차에 양보"
+   "evidence": "조문 본문 · 2026-12-23 도로교통법 전문(lsiSeq=286419, 시행 2026.12.3.)으로 다시 대조"
   },
   {
    "id": "SRC-LAW-27",
@@ -227,7 +227,7 @@
    "effectiveFrom": "2026-12-03",
    "rightsStatus": "fact_reference_only",
    "verification": "fetched_and_checked",
-   "evidence": "조문 본문"
+   "evidence": "조문 본문 · 2026-12-23 도로교통법 전문(lsiSeq=286419, 시행 2026.12.3.)으로 다시 대조"
   },
   {
    "id": "SRC-LAW-29",
@@ -238,7 +238,7 @@
    "effectiveFrom": "2026-12-03",
    "rightsStatus": "fact_reference_only",
    "verification": "fetched_and_checked",
-   "evidence": "조문 본문"
+   "evidence": "조문 본문 · 2026-12-23 도로교통법 전문(lsiSeq=286419, 시행 2026.12.3.)으로 다시 대조"
   },
   {
    "id": "SRC-SEOUL-RIGHT",
@@ -252,73 +252,80 @@
   },
   {
    "id": "SRC-LAW-5",
-   "title": "도로교통법 제5조 ② 신호와 경찰공무원등의 지시가 다르면 경찰공무원등의 지시에 따름",
-   "url": "https://www.law.go.kr/법령/도로교통법/제5조",
+   "title": "도로교통법 제5조 ② 신호와 경찰공무원등의 신호·지시가 다르면 경찰공무원등의 신호·지시에 따름",
+   "url": "https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&efYd=20261203&lsiSeq=286419",
    "publisher": "법제처 국가법령정보센터",
    "retrievedAt": "2026-12-23",
+   "effectiveFrom": "2026-12-03",
    "rightsStatus": "fact_reference_only",
-   "verification": "not_fetched_needs_check",
-   "evidence": "공개 전 조문 대조 필요"
+   "verification": "fetched_and_checked",
+   "evidence": "조문 본문 (법률 제21728호, 시행 2026. 12. 3.)"
   },
   {
    "id": "SRC-LAW-14",
-   "title": "도로교통법 제14조 ⑤ 진로 변경이 금지된 곳 (진로변경 제한선)",
-   "url": "https://www.law.go.kr/법령/도로교통법/제14조",
+   "title": "도로교통법 제14조 ⑤ 안전표지로 특별히 진로 변경이 금지된 곳",
+   "url": "https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&efYd=20261203&lsiSeq=286419",
    "publisher": "법제처 국가법령정보센터",
    "retrievedAt": "2026-12-23",
+   "effectiveFrom": "2026-12-03",
    "rightsStatus": "fact_reference_only",
-   "verification": "not_fetched_needs_check",
-   "evidence": "공개 전 조문 대조 필요"
+   "verification": "fetched_and_checked",
+   "evidence": "조문 본문"
   },
   {
    "id": "SRC-LAW-19",
-   "title": "도로교통법 제19조 ③ 진로 변경 시 다른 차의 정상적인 통행에 장애를 줄 우려",
-   "url": "https://www.law.go.kr/법령/도로교통법/제19조",
+   "title": "도로교통법 제19조 안전거리 확보 등 (① 앞차와의 거리 ② 자전거 옆 거리 ③ 진로 변경 시 장애 우려 ④ 급제동 금지)",
+   "url": "https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&efYd=20261203&lsiSeq=286419",
    "publisher": "법제처 국가법령정보센터",
    "retrievedAt": "2026-12-23",
+   "effectiveFrom": "2026-12-03",
    "rightsStatus": "fact_reference_only",
-   "verification": "not_fetched_needs_check",
-   "evidence": "공개 전 조문 대조 필요"
+   "verification": "fetched_and_checked",
+   "evidence": "조문 본문"
   },
   {
    "id": "SRC-LAW-38",
-   "title": "도로교통법 제38조 차의 신호 (방향지시)",
-   "url": "https://www.law.go.kr/법령/도로교통법/제38조",
+   "title": "도로교통법 제38조 ① 차의 신호 (진로를 바꾸려는 경우, 회전교차로 진입·진출 시 신호)",
+   "url": "https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&efYd=20261203&lsiSeq=286419",
    "publisher": "법제처 국가법령정보센터",
    "retrievedAt": "2026-12-23",
+   "effectiveFrom": "2026-12-03",
    "rightsStatus": "fact_reference_only",
-   "verification": "not_fetched_needs_check",
-   "evidence": "공개 전 조문 대조 필요"
+   "verification": "fetched_and_checked",
+   "evidence": "조문 본문"
   },
   {
    "id": "SRC-LAW-65",
-   "title": "도로교통법 제65조 고속도로 진입 시 본선 통행 방해 금지",
-   "url": "https://www.law.go.kr/법령/도로교통법/제65조",
+   "title": "도로교통법 제65조 ① 고속도로에 들어가려는 경우 다른 자동차의 통행을 방해하지 않음",
+   "url": "https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&efYd=20261203&lsiSeq=286419",
    "publisher": "법제처 국가법령정보센터",
    "retrievedAt": "2026-12-23",
+   "effectiveFrom": "2026-12-03",
    "rightsStatus": "fact_reference_only",
-   "verification": "not_fetched_needs_check",
-   "evidence": "공개 전 조문 대조 필요"
+   "verification": "fetched_and_checked",
+   "evidence": "조문 본문"
   },
   {
    "id": "SRC-LAW-12",
-   "title": "도로교통법 제12조 어린이 보호구역 (제한속도는 표지로 지정)",
-   "url": "https://www.law.go.kr/법령/도로교통법/제12조",
+   "title": "도로교통법 제12조 ① 어린이 보호구역 (통행속도 시속 30킬로미터 이내 제한)",
+   "url": "https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&efYd=20261203&lsiSeq=286419",
    "publisher": "법제처 국가법령정보센터",
    "retrievedAt": "2026-12-23",
+   "effectiveFrom": "2026-12-03",
    "rightsStatus": "fact_reference_only",
-   "verification": "not_fetched_needs_check",
-   "evidence": "공개 전 조문 대조 필요"
+   "verification": "fetched_and_checked",
+   "evidence": "조문 본문"
   },
   {
    "id": "SRC-LAW-31",
-   "title": "도로교통법 제31조 서행 또는 일시정지할 장소 (교통정리가 없는 교차로 서행)",
-   "url": "https://www.law.go.kr/법령/도로교통법/제31조",
+   "title": "도로교통법 제31조 서행 또는 일시정지할 장소 (① 1호 교통정리가 없는 교차로 서행, ② 2호 안전표지로 지정한 곳 일시정지)",
+   "url": "https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&efYd=20261203&lsiSeq=286419",
    "publisher": "법제처 국가법령정보센터",
    "retrievedAt": "2026-12-23",
+   "effectiveFrom": "2026-12-03",
    "rightsStatus": "fact_reference_only",
-   "verification": "not_fetched_needs_check",
-   "evidence": "공개 전 조문 대조 필요"
+   "verification": "fetched_and_checked",
+   "evidence": "조문 본문"
   },
   {
    "id": "SRC-LAW-50",
@@ -484,6 +491,28 @@
    "rightsStatus": "public_download_unverified_commercial",
    "verification": "fetched_and_checked",
    "evidence": "공식 문제은행 해설 원문"
+  },
+  {
+   "id": "SRC-LAW-17",
+   "title": "도로교통법 제17조 ③ 최고속도보다 빠르게 운전하지 않음 (② 경찰청장·시·도경찰청장의 구간 속도 제한)",
+   "url": "https://www.law.go.kr/LSW/lsInfoR.do?ancYnChk=0&efYd=20261203&lsiSeq=286419",
+   "publisher": "법제처 국가법령정보센터",
+   "retrievedAt": "2026-12-23",
+   "effectiveFrom": "2026-12-03",
+   "rightsStatus": "fact_reference_only",
+   "verification": "fetched_and_checked",
+   "evidence": "조문 본문"
+  },
+  {
+   "id": "SRC-BANK-LANE",
+   "title": "공식 문제은행 217번·738번 해설 (차로변경 금지선은 실선, 시행규칙 별표6 진로변경제한선표시)",
+   "url": "https://www.safedriving.or.kr/subExamBoard/selectSubExamBoardKor.do?bbscttSn=1955",
+   "publisher": "한국도로교통공단",
+   "retrievedAt": "2026-12-23",
+   "effectiveFrom": "2026-11-30",
+   "rightsStatus": "fact_reference_only",
+   "verification": "fetched_and_checked",
+   "evidence": "해설 원문: '차로변경 금지선은 실선으로 표시한다'(217), '실선이 있는 쪽에서는 진로변경이 제한된다(시행규칙 별표6 진로변경제한선표시)'(738)"
   }
  ],
  "zones": [
@@ -732,11 +761,28 @@
     "SRC-LAW-25"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 적색의 등화 2",
+      "quote": "우회전하려는 경우 정지선, 횡단보도 및 교차로의 직전에서 정지한 후 신호에 따라 진행하는 다른 차마의 교통을 방해하지 않고 우회전할 수 있다."
+     },
+     {
+      "sourceId": "SRC-SEOUL-RIGHT",
+      "article": "카드뉴스 본문",
+      "quote": "정지 후에는, 주변에 건너(려)는 보행자가 없으면 서행하며 다른 차에 방해되지 않도록 우회전 합니다."
+     }
+    ]
+   }
   },
   {
    "id": "sig-red-right-stopped-clear",
@@ -901,11 +947,33 @@
     "SRC-LAW-25"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 적색의 등화 2",
+      "quote": "우회전하려는 경우 정지선, 횡단보도 및 교차로의 직전에서 정지한 후 신호에 따라 진행하는 다른 차마의 교통을 방해하지 않고 우회전할 수 있다."
+     },
+     {
+      "sourceId": "SRC-SEOUL-RIGHT",
+      "article": "카드뉴스 본문",
+      "quote": "정지 후에는, 주변에 건너(려)는 보행자가 없으면 서행하며 다른 차에 방해되지 않도록 우회전 합니다."
+     },
+     {
+      "sourceId": "SRC-LAW-25",
+      "article": "제25조 ①",
+      "quote": "미리 도로의 우측 가장자리를 서행하면서 우회전하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "sig-red-right-ped-waiting",
@@ -1122,11 +1190,28 @@
     "SRC-LAW-27"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 적색의 등화 2",
+      "quote": "우회전하려는 경우 정지선, 횡단보도 및 교차로의 직전에서 정지한 후 신호에 따라 진행하는 다른 차마의 교통을 방해하지 않고 우회전할 수 있다."
+     },
+     {
+      "sourceId": "SRC-LAW-27",
+      "article": "제27조 ①",
+      "quote": "보행자가 횡단보도를 통행하고 있거나 통행하려고 하는 때에는 … 그 횡단보도 앞(정지선이 설치되어 있는 곳에서는 그 정지선을 말한다)에서 일시정지하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "sig-right-signal-red",
@@ -1285,11 +1370,28 @@
     "SRC-LAW-25"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 적색의 등화 3",
+      "quote": "차마는 우회전 삼색등이 적색의 등화인 경우 우회전할 수 없다."
+     },
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 비고 3",
+      "quote": "우회전하려는 차마는 우회전 삼색등이 있는 경우 다른 신호등에도 불구하고 이에 따라야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "sig-right-signal-green",
@@ -1447,11 +1549,33 @@
     "SRC-LAW-25"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 비고 3",
+      "quote": "우회전하려는 차마는 우회전 삼색등이 있는 경우 다른 신호등에도 불구하고 이에 따라야 한다."
+     },
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 녹색화살표의 등화",
+      "quote": "차마는 화살표시 방향으로 진행할 수 있다."
+     },
+     {
+      "sourceId": "SRC-LAW-25",
+      "article": "제25조 ①",
+      "quote": "미리 도로의 우측 가장자리를 서행하면서 우회전하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "sig-green-right-ped-after",
@@ -1621,11 +1745,33 @@
     "SRC-LAW-27"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 차량신호등 녹색의 등화 1",
+      "quote": "차마는 직진 또는 우회전할 수 있다."
+     },
+     {
+      "sourceId": "SRC-LAW-27",
+      "article": "제27조 ②",
+      "quote": "교통정리를 하고 있는 교차로에서 좌회전이나 우회전을 하려는 경우에는 신호기 또는 경찰공무원등의 신호나 지시에 따라 도로를 횡단하는 보행자의 통행을 방해하여서는 아니 된다."
+     },
+     {
+      "sourceId": "SRC-LAW-27",
+      "article": "제27조 ①",
+      "quote": "보행자가 횡단보도를 통행하고 있거나 통행하려고 하는 때에는 … 그 횡단보도 앞(정지선이 설치되어 있는 곳에서는 그 정지선을 말한다)에서 일시정지하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "sig-green-right-ped-gone",
@@ -1797,11 +1943,33 @@
     "SRC-LAW-27"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 차량신호등 녹색의 등화 1",
+      "quote": "차마는 직진 또는 우회전할 수 있다."
+     },
+     {
+      "sourceId": "SRC-LAW-27",
+      "article": "제27조 ②",
+      "quote": "교통정리를 하고 있는 교차로에서 좌회전이나 우회전을 하려는 경우에는 신호기 또는 경찰공무원등의 신호나 지시에 따라 도로를 횡단하는 보행자의 통행을 방해하여서는 아니 된다."
+     },
+     {
+      "sourceId": "SRC-LAW-25",
+      "article": "제25조 ①",
+      "quote": "미리 도로의 우측 가장자리를 서행하면서 우회전하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "sig-green-blocked",
@@ -1962,11 +2130,23 @@
     "SRC-LAW-25"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-25",
+      "article": "제25조 ⑤",
+      "quote": "교차로에 정지하게 되어 다른 차 또는 노면전차의 통행에 방해가 될 우려가 있는 경우에는 그 교차로에 들어가서는 아니 된다."
+     }
+    ]
+   }
   },
   {
    "id": "sig-green-clear",
@@ -2121,11 +2301,28 @@
     "SRC-RULE-T2"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 차량신호등 녹색의 등화 1",
+      "quote": "차마는 직진 또는 우회전할 수 있다."
+     },
+     {
+      "sourceId": "SRC-LAW-25",
+      "article": "제25조 ⑤",
+      "quote": "교차로에 정지하게 되어 다른 차 또는 노면전차의 통행에 방해가 될 우려가 있는 경우에는 그 교차로에 들어가서는 아니 된다."
+     }
+    ]
+   }
   },
   {
    "id": "sig-yellow-before",
@@ -2271,11 +2468,23 @@
     "SRC-RULE-T2"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 황색의 등화 1",
+      "quote": "정지선이 있거나 횡단보도가 있을 때에는 그 직전이나 교차로의 직전에 정지하여야 하며, 이미 교차로에 차마의 일부라도 진입한 경우에는 신속히 교차로 밖으로 진행하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "sig-yellow-inside",
@@ -2420,11 +2629,23 @@
     "SRC-RULE-T2"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 황색의 등화 1",
+      "quote": "정지선이 있거나 횡단보도가 있을 때에는 그 직전이나 교차로의 직전에 정지하여야 하며, 이미 교차로에 차마의 일부라도 진입한 경우에는 신속히 교차로 밖으로 진행하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "sig-flash-red",
@@ -2578,11 +2799,23 @@
     "SRC-RULE-T2"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 적색 등화의 점멸",
+      "quote": "그 직전이나 교차로의 직전에 일시정지한 후 다른 교통에 주의하면서 진행할 수 있다."
+     }
+    ]
+   }
   },
   {
    "id": "sig-flash-yellow",
@@ -2727,11 +2960,23 @@
     "SRC-RULE-T2"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 황색 등화의 점멸",
+      "quote": "차마는 다른 교통 또는 안전표지의 표시에 주의하면서 진행할 수 있다."
+     }
+    ]
+   }
   },
   {
    "id": "sig-officer-stop",
@@ -2858,9 +3103,9 @@
      "correctChoiceIds": [
       "c"
      ],
-     "explanation": "도로교통법 제5조 ②의 내용(검수 필요): 신호와 경찰공무원등의 지시가 다른 경우 경찰공무원등의 지시에 따른다.",
+     "explanation": "도로교통법 제5조 ②: 교통안전시설의 신호·지시와 경찰공무원등의 신호·지시가 서로 다른 경우에는 경찰공무원등의 신호 또는 지시에 따라야 한다.",
      "choiceFeedback": {
-      "a": "둘이 다르면 경찰공무원등의 지시를 따라요 (제5조 ②, 조문 대조 필요).",
+      "a": "둘이 다르면 경찰공무원등의 지시를 따라요 (제5조 ②).",
       "b": "수신호도 따라야 하는 지시예요."
      },
      "sourceRefs": [
@@ -2876,11 +3121,23 @@
     "SRC-LAW-5"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-5",
+      "article": "제5조 ②",
+      "quote": "교통안전시설이 표시하는 신호 또는 지시와 … 경찰공무원등의 신호 또는 지시가 서로 다른 경우에는 경찰공무원등의 신호 또는 지시에 따라야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "sig-officer-go",
@@ -3025,11 +3282,23 @@
     "SRC-LAW-5"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-5",
+      "article": "제5조 ②",
+      "quote": "교통안전시설이 표시하는 신호 또는 지시와 … 경찰공무원등의 신호 또는 지시가 서로 다른 경우에는 경찰공무원등의 신호 또는 지시에 따라야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "uns-already-in",
@@ -3185,11 +3454,23 @@
     "SRC-LAW-31"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-26",
+      "article": "제26조 ①",
+      "quote": "이미 교차로에 들어가 있는 다른 차가 있을 때에는 그 차에 진로를 양보하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "uns-same-time-right",
@@ -3346,11 +3627,23 @@
     "SRC-LAW-31"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-26",
+      "article": "제26조 ③",
+      "quote": "교차로에 동시에 들어가려고 하는 차의 운전자는 우측도로의 차에 진로를 양보하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "uns-same-time-left",
@@ -3506,11 +3799,28 @@
     "SRC-LAW-31"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-26",
+      "article": "제26조 ③",
+      "quote": "교차로에 동시에 들어가려고 하는 차의 운전자는 우측도로의 차에 진로를 양보하여야 한다."
+     },
+     {
+      "sourceId": "SRC-LAW-31",
+      "article": "제31조 ① 1호",
+      "quote": "교통정리를 하고 있지 아니하는 교차로 (서행하여야 하는 곳)"
+     }
+    ]
+   }
   },
   {
    "id": "uns-left-turn",
@@ -3670,11 +3980,23 @@
     "SRC-LAW-31"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-26",
+      "article": "제26조 ④",
+      "quote": "좌회전하려고 하는 차의 운전자는 그 교차로에서 직진하거나 우회전하려는 다른 차가 있을 때에는 그 차에 진로를 양보하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "rb-circulating",
@@ -3832,11 +4154,23 @@
     "SRC-LAW-25-2"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-25-2",
+      "article": "제25조의2 ②",
+      "quote": "회전교차로에 진입하려는 경우에는 서행하거나 일시정지하여야 하며, 이미 진행하고 있는 다른 차가 있는 때에는 그 차에 진로를 양보하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "rb-clear",
@@ -3985,11 +4319,23 @@
     "SRC-LAW-25-2"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-25-2",
+      "article": "제25조의2 ②",
+      "quote": "회전교차로에 진입하려는 경우에는 서행하거나 일시정지하여야 하며, 이미 진행하고 있는 다른 차가 있는 때에는 그 차에 진로를 양보하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "sz-crosswalk-empty",
@@ -4153,11 +4499,28 @@
     "SRC-LAW-12"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-27",
+      "article": "제27조 ⑦",
+      "quote": "어린이 보호구역 내에 설치된 횡단보도 중 신호기가 설치되지 아니한 횡단보도 앞 … 에서는 보행자의 횡단 여부와 관계없이 일시정지하여야 한다."
+     },
+     {
+      "sourceId": "SRC-LAW-12",
+      "article": "제12조 ①",
+      "quote": "어린이 보호구역으로 지정하여 자동차등과 노면전차의 통행속도를 시속 30킬로미터 이내로 제한할 수 있다."
+     }
+    ]
+   }
   },
   {
    "id": "road-crosswalk-empty",
@@ -4312,11 +4675,23 @@
     "SRC-LAW-27"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-27",
+      "article": "제27조 ①",
+      "quote": "보행자가 횡단보도를 통행하고 있거나 통행하려고 하는 때에는 … 그 횡단보도 앞(정지선이 설치되어 있는 곳에서는 그 정지선을 말한다)에서 일시정지하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "road-crosswalk-ped",
@@ -4470,11 +4845,23 @@
     "SRC-LAW-27"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-27",
+      "article": "제27조 ①",
+      "quote": "보행자가 횡단보도를 통행하고 있거나 통행하려고 하는 때에는 … 그 횡단보도 앞(정지선이 설치되어 있는 곳에서는 그 정지선을 말한다)에서 일시정지하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "lane-solid",
@@ -4593,7 +4980,8 @@
      },
      "sourceRefs": [
       "SRC-LAW-14",
-      "SRC-LAW-38"
+      "SRC-LAW-38",
+      "SRC-BANK-LANE"
      ]
     },
     {
@@ -4602,14 +4990,15 @@
      "correctChoiceIds": [
       "a"
      ],
-     "explanation": "진로 변경이 금지된 곳에서는 진로를 바꾸지 않는다 (제14조 ⑤, 조문 대조 필요).",
+     "explanation": "도로교통법 제14조 ⑤: 안전표지가 설치되어 특별히 진로 변경이 금지된 곳에서는 진로를 변경하여서는 아니 된다. 백색 실선은 진로변경 제한선이에요(공식 문제은행 해설, 시행규칙 별표6).",
      "choiceFeedback": {
       "b": "방향지시등은 허가가 아니라 알림이에요.",
       "c": "옆 차로가 비어도 제한선에서는 바꾸지 않아요."
      },
      "sourceRefs": [
       "SRC-LAW-14",
-      "SRC-LAW-38"
+      "SRC-LAW-38",
+      "SRC-BANK-LANE"
      ]
     }
    ],
@@ -4619,14 +5008,32 @@
    },
    "sourceRefs": [
     "SRC-LAW-14",
-    "SRC-LAW-38"
+    "SRC-LAW-38",
+    "SRC-BANK-LANE"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-14",
+      "article": "제14조 ⑤",
+      "quote": "안전표지가 설치되어 특별히 진로 변경이 금지된 곳에서는 차마의 진로를 변경하여서는 아니 된다."
+     },
+     {
+      "sourceId": "SRC-BANK-LANE",
+      "article": "공식 문제은행 217번·738번 해설",
+      "quote": "차로변경 금지선은 실선으로 표시한다. / 실선이 있는 쪽에서는 진로변경이 제한된다(｢도로교통법 시행규칙｣ [별표6] 진로변경제한선표시)."
+     }
+    ]
+   }
   },
   {
    "id": "lane-dashed",
@@ -4745,7 +5152,8 @@
      },
      "sourceRefs": [
       "SRC-LAW-19",
-      "SRC-LAW-38"
+      "SRC-LAW-38",
+      "SRC-BANK-LANE"
      ]
     },
     {
@@ -4761,7 +5169,8 @@
      },
      "sourceRefs": [
       "SRC-LAW-19",
-      "SRC-LAW-38"
+      "SRC-LAW-38",
+      "SRC-BANK-LANE"
      ]
     }
    ],
@@ -4771,14 +5180,37 @@
    },
    "sourceRefs": [
     "SRC-LAW-19",
-    "SRC-LAW-38"
+    "SRC-LAW-38",
+    "SRC-BANK-LANE"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-19",
+      "article": "제19조 ③",
+      "quote": "그 변경하려는 방향으로 오고 있는 다른 차의 정상적인 통행에 장애를 줄 우려가 있을 때에는 진로를 변경하여서는 아니 된다."
+     },
+     {
+      "sourceId": "SRC-LAW-38",
+      "article": "제38조 ①",
+      "quote": "같은 방향으로 진행하면서 진로를 바꾸려고 하는 경우와 회전교차로에 진입하거나 회전교차로에서 진출하는 경우에는 손이나 방향지시기 또는 등화로써 그 행위가 끝날 때까지 신호를 하여야 한다."
+     },
+     {
+      "sourceId": "SRC-BANK-LANE",
+      "article": "공식 문제은행 217번·738번 해설",
+      "quote": "차로변경 금지선은 실선으로 표시한다. / 실선이 있는 쪽에서는 진로변경이 제한된다(｢도로교통법 시행규칙｣ [별표6] 진로변경제한선표시)."
+     }
+    ]
+   }
   },
   {
    "id": "emg-near-intersection",
@@ -4933,11 +5365,23 @@
     "SRC-LAW-29"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-29",
+      "article": "제29조 ④",
+      "quote": "교차로나 그 부근에서 긴급자동차가 접근하는 경우에는 차마와 노면전차의 운전자는 교차로를 피하여 일시정지하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "emg-road",
@@ -5091,11 +5535,23 @@
     "SRC-LAW-29"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-29",
+      "article": "제29조 ⑤",
+      "quote": "제4항에 따른 곳 외의 곳에서 긴급자동차가 접근한 경우에는 긴급자동차가 우선통행할 수 있도록 진로를 양보하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "hw-merge-gap",
@@ -5231,10 +5687,10 @@
      "correctChoiceIds": [
       "c"
      ],
-     "explanation": "고속도로에 들어갈 때는 본선 차의 통행을 방해하지 않는다. 방향지시등으로 먼저 알린다.",
+     "explanation": "도로교통법 제65조 ①: 고속도로에 들어가려고 하는 경우 그 고속도로를 통행하고 있는 다른 자동차의 통행을 방해하여서는 아니 된다. 제38조 ①: 진로를 바꿀 때는 신호를 한다.",
      "choiceFeedback": {
       "a": "가속차로에서 멈추면 오히려 합류가 위험해져요.",
-      "b": "본선 차의 통행을 방해하지 않아야 해요 (제65조, 조문 대조 필요)."
+      "b": "본선 차의 통행을 방해하지 않아야 해요 (제65조 ①)."
      },
      "sourceRefs": [
       "SRC-LAW-65",
@@ -5251,11 +5707,28 @@
     "SRC-LAW-38"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-65",
+      "article": "제65조 ①",
+      "quote": "고속도로에 들어가려고 하는 경우에는 그 고속도로를 통행하고 있는 다른 자동차의 통행을 방해하여서는 아니 된다."
+     },
+     {
+      "sourceId": "SRC-LAW-38",
+      "article": "제38조 ①",
+      "quote": "같은 방향으로 진행하면서 진로를 바꾸려고 하는 경우와 회전교차로에 진입하거나 회전교차로에서 진출하는 경우에는 손이나 방향지시기 또는 등화로써 그 행위가 끝날 때까지 신호를 하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "hw-merge-no-gap",
@@ -5411,11 +5884,28 @@
     "SRC-LAW-19"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-65",
+      "article": "제65조 ①",
+      "quote": "고속도로에 들어가려고 하는 경우에는 그 고속도로를 통행하고 있는 다른 자동차의 통행을 방해하여서는 아니 된다."
+     },
+     {
+      "sourceId": "SRC-LAW-19",
+      "article": "제19조 ③",
+      "quote": "그 변경하려는 방향으로 오고 있는 다른 차의 정상적인 통행에 장애를 줄 우려가 있을 때에는 진로를 변경하여서는 아니 된다."
+     }
+    ]
+   }
   },
   {
    "id": "tut-green-go",
@@ -5560,11 +6050,23 @@
     "SRC-RULE-T2"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 차량신호등 녹색의 등화 1",
+      "quote": "차마는 직진 또는 우회전할 수 있다."
+     }
+    ]
+   }
   },
   {
    "id": "tut-red-stop",
@@ -5709,11 +6211,23 @@
     "SRC-RULE-T2"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-T2",
+      "article": "별표2 적색의 등화 1",
+      "quote": "차마는 정지선, 횡단보도 및 교차로의 직전에서 정지해야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "pre-belt-rear",
@@ -5879,11 +6393,23 @@
     "SRC-LAW-50"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-50",
+      "article": "제50조 ①",
+      "quote": "자동차를 운전할 때에는 좌석안전띠를 매어야 하며, 모든 좌석의 동승자에게도 좌석안전띠(영유아인 경우에는 유아보호용 장구를 장착한 후의 좌석안전띠를 말한다 …)를 매도록 하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "pre-infant",
@@ -6044,11 +6570,23 @@
     "SRC-LAW-50"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-50",
+      "article": "제50조 ①",
+      "quote": "자동차를 운전할 때에는 좌석안전띠를 매어야 하며, 모든 좌석의 동승자에게도 좌석안전띠(영유아인 경우에는 유아보호용 장구를 장착한 후의 좌석안전띠를 말한다 …)를 매도록 하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "pre-all-belted",
@@ -6213,11 +6751,23 @@
     "SRC-LAW-50"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-50",
+      "article": "제50조 ①",
+      "quote": "자동차를 운전할 때에는 좌석안전띠를 매어야 하며, 모든 좌석의 동승자에게도 좌석안전띠(영유아인 경우에는 유아보호용 장구를 장착한 후의 좌석안전띠를 말한다 …)를 매도록 하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "door-bike",
@@ -6381,11 +6931,23 @@
     "SRC-LAW-49"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-49",
+      "article": "제49조 ① 7호",
+      "quote": "운전자는 안전을 확인하지 아니하고 차 또는 노면전차의 문을 열거나 내려서는 아니 되며, 동승자가 교통의 위험을 일으키지 아니하도록 필요한 조치를 할 것"
+     }
+    ]
+   }
   },
   {
    "id": "door-clear",
@@ -6540,11 +7102,23 @@
     "SRC-LAW-49"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-49",
+      "article": "제49조 ① 7호",
+      "quote": "운전자는 안전을 확인하지 아니하고 차 또는 노면전차의 문을 열거나 내려서는 아니 되며, 동승자가 교통의 위험을 일으키지 아니하도록 필요한 조치를 할 것"
+     }
+    ]
+   }
   },
   {
    "id": "dist-close",
@@ -6698,11 +7272,23 @@
     "SRC-LAW-19"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-19",
+      "article": "제19조 ①",
+      "quote": "앞차가 갑자기 정지하게 되는 경우 그 앞차와의 충돌을 피할 수 있는 필요한 거리를 확보하여야 한다."
+     }
+    ]
+   }
   },
   {
    "id": "dist-far",
@@ -6855,11 +7441,28 @@
     "SRC-LAW-19"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-19",
+      "article": "제19조 ①",
+      "quote": "앞차가 갑자기 정지하게 되는 경우 그 앞차와의 충돌을 피할 수 있는 필요한 거리를 확보하여야 한다."
+     },
+     {
+      "sourceId": "SRC-LAW-19",
+      "article": "제19조 ④",
+      "quote": "위험방지를 위한 경우와 그 밖의 부득이한 경우가 아니면 운전하는 차를 갑자기 정지시키거나 속도를 줄이는 등의 급제동을 하여서는 아니 된다."
+     }
+    ]
+   }
   },
   {
    "id": "rain-speed",
@@ -7013,11 +7616,23 @@
     "SRC-RULE-19"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-19",
+      "article": "시행규칙 제19조 ② 1호 가목",
+      "quote": "최고속도의 100분의 20을 줄인 속도로 운행하여야 하는 경우 가. 비가 내려 노면이 젖어있는 경우"
+     }
+    ]
+   }
   },
   {
    "id": "rain-ok",
@@ -7167,11 +7782,23 @@
     "SRC-RULE-19"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-RULE-19",
+      "article": "시행규칙 제19조 ② 1호 가목",
+      "quote": "최고속도의 100분의 20을 줄인 속도로 운행하여야 하는 경우 가. 비가 내려 노면이 젖어있는 경우"
+     }
+    ]
+   }
   },
   {
    "id": "limit-over",
@@ -7294,7 +7921,8 @@
       "c": "경적을 울리며 그대로 달린다 → 이 장면의 조건과 맞지 않아요."
      },
      "sourceRefs": [
-      "SRC-RULE-19"
+      "SRC-RULE-19",
+      "SRC-LAW-17"
      ]
     },
     {
@@ -7309,7 +7937,8 @@
       "c": "다른 차의 속도는 이유가 될 수 없어요."
      },
      "sourceRefs": [
-      "SRC-RULE-19"
+      "SRC-RULE-19",
+      "SRC-LAW-17"
      ]
     }
    ],
@@ -7318,14 +7947,32 @@
     "unsafe": "빠르면 갑자기 나오는 보행자·차에 대응하기 어려워요."
    },
    "sourceRefs": [
-    "SRC-RULE-19"
+    "SRC-RULE-19",
+    "SRC-LAW-17"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-17",
+      "article": "제17조 ③",
+      "quote": "제1항과 제2항에 따른 최고속도보다 빠르게 운전하거나 최저속도보다 느리게 운전하여서는 아니 된다."
+     },
+     {
+      "sourceId": "SRC-RULE-19",
+      "article": "시행규칙 제19조 ①",
+      "quote": "자동차등 … 의 도로 통행 속도는 다음 각 호와 같다. (도로별 최고속도)"
+     }
+    ]
+   }
   },
   {
    "id": "stop-sign-moving",
@@ -7481,11 +8128,33 @@
     "SRC-BANK-SIGN-227"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-31",
+      "article": "제31조 ② 2호",
+      "quote": "시ㆍ도경찰청장이 … 필요하다고 인정하여 안전표지로 지정한 곳 (일시정지하여야 하는 곳)"
+     },
+     {
+      "sourceId": "SRC-LAW-25",
+      "article": "제25조 ⑥",
+      "quote": "일시정지나 양보를 표시하는 안전표지가 설치되어 있는 교차로에 들어가려고 할 때에는 다른 차의 진행을 방해하지 아니하도록 일시정지하거나 양보하여야 한다."
+     },
+     {
+      "sourceId": "SRC-BANK-SIGN-227",
+      "article": "공식 문제은행 899번 해설·그림",
+      "quote": "도로교통법 시행규칙 [별표6] 규제표지 227, 일시정지표지 (그림: 빨간 팔각형 '정지 STOP')"
+     }
+    ]
+   }
   },
   {
    "id": "stop-sign-stopped",
@@ -7640,11 +8309,28 @@
     "SRC-BANK-SIGN-227"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-31",
+      "article": "제31조 ② 2호",
+      "quote": "시ㆍ도경찰청장이 … 필요하다고 인정하여 안전표지로 지정한 곳 (일시정지하여야 하는 곳)"
+     },
+     {
+      "sourceId": "SRC-LAW-31",
+      "article": "제31조 ① 1호",
+      "quote": "교통정리를 하고 있지 아니하는 교차로 (서행하여야 하는 곳)"
+     }
+    ]
+   }
   },
   {
    "id": "stop-sign-cross",
@@ -7810,11 +8496,23 @@
     "SRC-BANK-SIGN-227"
    ],
    "review": {
-    "factualStatus": "draft_needs_legal_review",
+    "factualStatus": "ai_first_check_needs_expert",
     "rightsStatus": "own_content",
     "label": "개발용 예시"
    },
-   "status": "published"
+   "status": "published",
+   "legalReview": {
+    "status": "ai_first_check_done",
+    "checkedAt": "2026-12-23",
+    "checkedBy": "AI 1차 대조",
+    "refs": [
+     {
+      "sourceId": "SRC-LAW-25",
+      "article": "제25조 ⑥",
+      "quote": "일시정지나 양보를 표시하는 안전표지가 설치되어 있는 교차로에 들어가려고 할 때에는 다른 차의 진행을 방해하지 아니하도록 일시정지하거나 양보하여야 한다."
+     }
+    ]
+   }
   }
  ],
  "cards": [

@@ -5,6 +5,7 @@ import { gradeScenario, sameChoices, checkSelection } from '../../../shared/lice
 import { computeMastery, REVIEW_STEP_LABEL } from '../../../shared/license/mastery.ts';
 import { pickNext, pickVariant } from '../../../shared/license/recommend.ts';
 import { MASTERY_LABEL } from '../../../shared/license/types.ts';
+import { scenarioLabel } from '../../../shared/license/validate.ts';
 
 export class HttpError extends Error {
   constructor(status, code, message) {
@@ -416,7 +417,8 @@ export function createService({ repo, content, now = () => Date.now(), random = 
         // a wrong action on a 'go' scene is safe-but-not-mastered; on a 'stop' scene the replay stops before the conflict
         sources: sc.sourceRefs.map((id) => sourceRef(id)),
         variantAvailable: !!variant,
-        label: `${sc.review.label} · 법규 검수 필요`,
+        label: scenarioLabel(sc),
+        legal: sc.legalReview ? { status: sc.legalReview.status, checkedAt: sc.legalReview.checkedAt, checkedBy: sc.legalReview.checkedBy, refs: sc.legalReview.refs.map((r) => ({ ...r, sourceTitle: content.sourceById.get(r.sourceId)?.title, url: content.sourceById.get(r.sourceId)?.url })) } : null,
       };
     } else if (itemKind === 'bank') {
       const item = content.bankById.get(itemId);

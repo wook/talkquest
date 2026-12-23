@@ -82,3 +82,27 @@ describe('content pack: every course zone is playable and new parts are wired', 
     for (const c of p.cards) expect(items.filter((i) => i.mediaStatus === 'ready' && i.conceptIds.some((k) => c.bankConceptIds.includes(k))).length, c.id).toBeGreaterThan(0);
   });
 });
+
+describe('legal review (AI 1차 대조, not a human expert review)', () => {
+  const p = pack();
+  it('every published scene has article + quote refs to sources that were opened, dated, and is labelled as needing an expert', () => {
+    for (const s of p.scenarios.filter((x) => x.status === 'published')) {
+      expect(s.legalReview?.status).toBe('ai_first_check_done');
+      expect(s.legalReview?.checkedBy).toBe('AI 1차 대조');
+      expect(s.legalReview?.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(s.review.factualStatus).toBe('ai_first_check_needs_expert');
+    }
+    expect(p.sources.filter((x) => x.verification !== 'fetched_and_checked').map((x) => x.id)).toEqual([]);
+  });
+  it('a scene without a legal check cannot be published; hiding it as 자료 점검 중 passes', () => {
+    const bad = structuredClone(p);
+    delete bad.scenarios[0]!.legalReview;
+    expect(validatePack(bad).errors.join(' ')).toMatch(/published without a legal check/);
+    bad.scenarios[0]!.status = 'withdrawn';
+    bad.scenarios[0]!.withdrawnReason = '자료 점검 중';
+    expect(validatePack(bad).errors.filter((e) => e.includes(bad.scenarios[0]!.id))).toEqual([]);
+    const claimed = structuredClone(p);
+    claimed.scenarios[0]!.review.factualStatus = 'reviewed';
+    expect(validatePack(claimed).errors.join(' ')).toMatch(/human expert/);
+  });
+});

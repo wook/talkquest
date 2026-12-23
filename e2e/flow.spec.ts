@@ -18,7 +18,7 @@ test('start → play a scenario → feedback → retry a changed-condition varia
   await page.goto('/games/license/');
   await page.getByTestId('zone-signal').click();
   await expect(page.locator('.roadview-canvas[data-status=ready]')).toBeVisible({ timeout: 15_000 });
-  await expect(page.getByText('개발용 예시 · 법규 검수 필요')).toBeVisible();
+  await expect(page.getByText('개발용 예시 · AI 1차 법령 대조 · 전문가 검수 필요')).toBeVisible();
   await expect(page.getByTestId('conditions')).toContainText('전방 차량 신호');
   const firstTitle = await page.locator('.scene-title').textContent();
   await answerCurrent(page);
@@ -27,6 +27,7 @@ test('start → play a scenario → feedback → retry a changed-condition varia
   await expect(fb).toContainText(/안전한 판단|놓친 조건/);
   await fb.getByRole('button', { name: '근거와 출처 펼치기' }).click();
   await expect(fb.locator('.sources li').first()).toBeVisible();
+  await expect(fb.getByTestId('legal-refs')).toContainText('AI 1차 대조');
   await page.getByTestId('retry-variant').click();
   await expect(page.locator('.retry-note')).toBeVisible();
   await expect(page.locator('.scene-title')).not.toHaveText(firstTitle ?? '');
