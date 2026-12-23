@@ -39,6 +39,35 @@ export interface SignalHead {
   state: string;
   leftArrow?: string;
 }
+export type LampTone = 'red' | 'yellow' | 'green';
+export interface Lamp {
+  tone: LampTone;
+  /** arrow lamp (drawn with an arrow so meaning never depends on colour alone) */
+  arrow: 'left' | 'right' | null;
+  on: boolean;
+  flashing: boolean;
+}
+
+/**
+ * Which lamps a signal head has and which are lit, in Korean order.
+ * 3색: 적·황·녹 / 4색(좌회전 화살표 있음): 적·황·녹색 화살표·녹 / 우회전 삼색등: 적·황·녹 화살표.
+ * A 4색 head has no separate red/yellow arrow lamp, so a red/yellow left arrow lights the red/yellow lamp.
+ */
+export function signalLamps(h: Pick<SignalHead, 'kind' | 'state' | 'leftArrow'>): Lamp[] {
+  const tones: LampTone[] = ['red', 'yellow', 'green'];
+  if (h.kind === 'rightTurn') return tones.map((tone) => ({ tone, arrow: 'right', on: h.state === tone, flashing: false }));
+  const flashing = h.state === 'flashing_red' || h.state === 'flashing_yellow';
+  const veh: LampTone | null = h.state === 'red' || h.state === 'flashing_red' ? 'red' : h.state === 'yellow' || h.state === 'flashing_yellow' ? 'yellow' : h.state === 'green' ? 'green' : null;
+  const arrow = h.leftArrow && h.leftArrow !== 'none' ? h.leftArrow : null;
+  const lamps: Lamp[] = [
+    { tone: 'red', arrow: null, on: veh === 'red' || arrow === 'red', flashing: flashing && veh === 'red' },
+    { tone: 'yellow', arrow: null, on: veh === 'yellow' || arrow === 'yellow', flashing: flashing && veh === 'yellow' },
+  ];
+  if (arrow) lamps.push({ tone: 'green', arrow: 'left', on: arrow === 'green', flashing: false });
+  lamps.push({ tone: 'green', arrow: null, on: veh === 'green', flashing: false });
+  return lamps;
+}
+
 export interface SignModel {
   x: number;
   y: number;

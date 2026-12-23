@@ -167,6 +167,7 @@ export function createService({ repo, content, now = () => Date.now(), random = 
         id: d.id,
         prompt: d.prompt,
         conditionLines: sc ? content.publicScenario.get(sc.id)?.conditionLines ?? [] : [],
+        conditionParts: sc ? content.publicScenario.get(sc.id)?.conditionParts ?? [] : [],
         choices: d.choices.map((c) => ({ id: c.id, text: c.text })),
       };
     });

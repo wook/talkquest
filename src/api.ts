@@ -1,5 +1,6 @@
 /** Thin API client for /api/license/v1. The guest token lives in localStorage and goes in a Bearer header. */
 import type { LicenseType, PublicScenario, RoadState } from '../shared/license/types.ts';
+import type { ConditionLine } from '../shared/license/signalTone.ts';
 
 const API = '/api/license/v1';
 const TOKEN_KEY = 'bureung.guestToken';
@@ -101,6 +102,7 @@ export interface DiagnosisQuestion {
   id: string;
   prompt: string;
   conditionLines: string[];
+  conditionParts: ConditionLine[];
   choices: { id: string; text: string }[];
 }
 export interface DiagnosisResult {

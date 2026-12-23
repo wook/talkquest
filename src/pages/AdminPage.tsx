@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { RoadView } from '../game/RoadView.tsx';
+import { ConditionText } from '../components/SignalText.tsx';
+import type { ConditionLine } from '../../shared/license/signalTone.ts';
 import type { PublicScenario } from '../../shared/license/types.ts';
 
 /**
@@ -208,8 +210,10 @@ function DraftDetail({ data, onDone, onMsg }: { data: any; onDone: () => void; o
           </p>
           <RoadView roadState={scenario.roadState} carColor={0xff8a65} reducedMotion label={scenario.title} />
           <ul className="small">
-            {data.conditionLines.map((l: string) => (
-              <li key={l}>{l}</li>
+            {((data.conditionParts ?? []) as ConditionLine[]).map((l, i) => (
+              <li key={i}>
+                <ConditionText line={l} />
+              </li>
             ))}
           </ul>
           {scenario.questions.map((q) => (

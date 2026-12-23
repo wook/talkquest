@@ -3,6 +3,7 @@ import { useOnline } from '../app/online.ts';
 import { Link, useNavigate, useParams } from 'react-router';
 import { ApiError, api, ensureGuest, type Course, type ExamView } from '../api.ts';
 import { Choices } from '../components/Choices.tsx';
+import { SignalText } from '../components/SignalText.tsx';
 import { VideoPendingNote } from '../components/VideoPendingNote.tsx';
 
 function useClock(view: ExamView | null) {
@@ -145,7 +146,9 @@ export function ExamPage() {
                   </summary>
                   {it.mediaUrl && <img className="bank-media" src={it.mediaUrl} alt="문항 그림" />}
                   <Choices name={it.prompt} choices={it.choices} required={it.requiredSelectionCount} selected={it.selected ?? []} onChange={() => {}} disabled correctIds={it.correctChoiceIds} />
-                  <p className="explain small">{it.explanation}</p>
+                  <p className="explain small">
+                    <SignalText text={it.explanation ?? ''} />
+                  </p>
                 </details>
               </li>
             ))}
@@ -195,7 +198,9 @@ export function ExamPage() {
         {item.conditions.length > 0 && (
           <ul className="bank-conditions">
             {item.conditions.map((c) => (
-              <li key={c}>{c}</li>
+              <li key={c}>
+                <SignalText text={c} />
+              </li>
             ))}
           </ul>
         )}

@@ -4,7 +4,7 @@
  * It only replays outcomes — grading happens on the server.
  */
 import Phaser from 'phaser';
-import { egoMotion, H, W, type Actor, type Pt, type SceneModel } from './layout.ts';
+import { egoMotion, H, signalLamps, W, type Actor, type Pt, type SceneModel } from './layout.ts';
 import type { ActionId } from '../../shared/license/types.ts';
 
 export interface RoadSceneData {
@@ -116,39 +116,32 @@ export class RoadScene extends Phaser.Scene {
   }
 
   private drawSignal(x: number, y: number, kind: 'main' | 'rightTurn', state: string, leftArrow?: string) {
-    const lamps = kind === 'main' ? (leftArrow && leftArrow !== 'none' ? 4 : 3) : 3;
+    const lamps = signalLamps({ kind, state, leftArrow });
     const box = this.add.container(x, y);
     this.world.add(box);
     const g = this.add.graphics();
     box.add(g);
-    const w = lamps * 16 + 6;
+    const w = lamps.length * 16 + 6;
     g.fillStyle(0x263238).fillRoundedRect(-w / 2, -10, w, 20, 6);
     g.fillStyle(0x263238).fillRect(-2, 10, 4, 26);
-    const colors = [C.red, C.amber, C.green, C.green];
-    const lit = (i: number) => {
-      if (kind === 'rightTurn') return (state === 'red' && i === 0) || (state === 'yellow' && i === 1) || (state === 'green' && i === 2);
-      if (i === 3) return leftArrow === 'green';
-      return ((state === 'red' || state === 'flashing_red') && i === 0) || ((state === 'yellow' || state === 'flashing_yellow') && i === 1) || (state === 'green' && i === 2);
-    };
-    const flashing = kind === 'main' && (state === 'flashing_red' || state === 'flashing_yellow');
-    for (let i = 0; i < lamps; i++) {
+    const color = { red: C.red, yellow: C.amber, green: C.green } as const;
+    lamps.forEach((l, i) => {
       const cx = -w / 2 + 11 + i * 16;
-      const on = lit(i);
       const lamp = this.add.graphics();
-      lamp.fillStyle(on ? colors[i]! : C.dim).fillCircle(cx, 0, 6);
-      if (on) lamp.lineStyle(2, 0xffffff, 0.8).strokeCircle(cx, 0, 7);
+      lamp.fillStyle(l.on ? color[l.tone] : C.dim).fillCircle(cx, 0, 6);
+      if (l.on) lamp.lineStyle(2, 0xffffff, 0.8).strokeCircle(cx, 0, 7);
       box.add(lamp);
       // arrows drawn on arrow lamps so meaning never depends on colour alone
-      if (kind === 'rightTurn' || i === 3) {
+      if (l.arrow) {
         const a = this.add.graphics();
-        a.fillStyle(on ? 0xffffff : 0x8a9096);
-        const dir = kind === 'rightTurn' ? 1 : -1;
+        a.fillStyle(l.on ? 0xffffff : 0x8a9096);
+        const dir = l.arrow === 'right' ? 1 : -1;
         a.fillTriangle(cx + 4 * dir, 0, cx - 1 * dir, -4, cx - 1 * dir, 4);
         a.fillRect(dir > 0 ? cx - 4 : cx + 1, -1, 4, 2);
         box.add(a);
       }
-      if (on && flashing && !this.data0.reducedMotion) this.tweens.add({ targets: lamp, alpha: 0.25, duration: 450, yoyo: true, repeat: -1 });
-    }
+      if (l.on && l.flashing && !this.data0.reducedMotion) this.tweens.add({ targets: lamp, alpha: 0.25, duration: 450, yoyo: true, repeat: -1 });
+    });
   }
 
   private drawSign(x: number, y: number, kind: string, value?: number) {

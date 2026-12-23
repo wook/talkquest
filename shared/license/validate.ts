@@ -1,4 +1,5 @@
 import { evaluateRules } from './rules.ts';
+import { lineText, type ConditionLine } from './signalTone.ts';
 import type { ActionId, ContentPack, Scenario } from './types.ts';
 
 /** Wording that must never appear before verification (guide §1, §20). */
@@ -164,7 +165,7 @@ export function validatePack(pack: ContentPack): PackValidation {
 }
 
 /** Learner-facing projection: strips answers, explanations, per-choice feedback and source details. */
-export function toPublicScenario(s: Scenario, conditionLines: string[]) {
+export function toPublicScenario(s: Scenario, conditionParts: ConditionLine[]) {
   return {
     id: s.id,
     revision: s.revision,
@@ -176,7 +177,8 @@ export function toPublicScenario(s: Scenario, conditionLines: string[]) {
     conceptIds: s.conceptIds,
     hint: s.hint,
     label: scenarioLabel(s),
-    conditionLines,
+    conditionLines: conditionParts.map(lineText),
+    conditionParts,
     questions: s.questions.map((q) => ({
       id: q.id,
       revision: q.revision,

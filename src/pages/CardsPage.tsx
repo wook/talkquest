@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { api, type TheoryCardView } from '../api.ts';
+import { SignalText } from '../components/SignalText.tsx';
 
 /** 핵심 카드 / 이론 도감 (guide §5): 법령 근거 + 공식 문제은행 개념 태그 연결 */
 export function CardsPage() {
@@ -35,7 +36,9 @@ export function CardsPage() {
                     <span className="zone-title">
                       {c.title} {c.core && <span className="tag">핵심 카드</span>}
                     </span>
-                    <span className="zone-sum">{c.points[0]}</span>
+                    <span className="zone-sum">
+                      <SignalText text={c.points[0] ?? ''} />
+                    </span>
                     <span className="zone-meta">공식 문항 {c.bankCount}개 연결</span>
                   </span>
                 </Link>
@@ -64,7 +67,9 @@ function CardDetail({ card }: { card: TheoryCardView }) {
         </p>
         <ul className="points">
           {card.points.map((p) => (
-            <li key={p}>{p}</li>
+            <li key={p}>
+              <SignalText text={p} />
+            </li>
           ))}
         </ul>
         <h3 className="small">근거</h3>

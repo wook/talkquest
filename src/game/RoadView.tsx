@@ -1,6 +1,6 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import type { RoadState, ActionId } from '../../shared/license/types.ts';
-import { buildScene, H, W } from './layout.ts';
+import { buildScene, H, signalLamps, W } from './layout.ts';
 import type { RoadScene } from './RoadScene.ts';
 
 export interface RoadViewHandle {
@@ -24,6 +24,10 @@ export const RoadView = forwardRef<RoadViewHandle, Props>(function RoadView({ ro
   const sceneRef = useRef<RoadScene | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const key = JSON.stringify(roadState);
+  // lit lamps per head (e.g. "main:red rightTurn:green"), mirrors what the canvas draws; used by tests
+  const lit = buildScene(roadState)
+    .signals.map((h) => `${h.kind}:${signalLamps(h).filter((l) => l.on).map((l) => (l.arrow ? `${l.tone}-arrow` : l.tone)).join('+') || 'off'}`)
+    .join(' ');
 
   useEffect(() => {
     let game: import('phaser').Game | null = null;
@@ -66,7 +70,7 @@ export const RoadView = forwardRef<RoadViewHandle, Props>(function RoadView({ ro
 
   return (
     <div className="roadview">
-      <div ref={host} className="roadview-canvas" role="img" aria-label={label} data-status={status} />
+      <div ref={host} className="roadview-canvas" role="img" aria-label={label} data-status={status} data-lit={lit || undefined} />
       {status === 'loading' && <div className="roadview-note">도로를 그리는 중…</div>}
       {status === 'failed' && <div className="roadview-note">그림을 불러오지 못했어요. 아래 조건 설명으로 판단할 수 있어요.</div>}
     </div>

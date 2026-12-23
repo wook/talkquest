@@ -1,4 +1,5 @@
 import type { ActionId, RoadState, RuleEvaluation } from './types.ts';
+import { arrowSignalTone, lineText, pedSignalTone, seg, vehicleSignalTone, type ConditionLine } from './signalTone.ts';
 
 /**
  * RuleEvaluation: a small, explainable rule engine over the logical RoadState.
@@ -205,6 +206,7 @@ const POS_TEXT: Record<string, string> = {
   accel_lane: '가속차로 위',
   mid_road: '도로 주행 중',
 };
+const PED_SIGNAL_TEXT: Record<string, string> = { green: '녹색', red: '적색', green_flashing: '녹색 점멸' };
 const PED_TEXT: Record<string, string> = { crossing: '건너는 중', waiting_to_cross: '건너려고 기다림', walking_away: '횡단보도에서 멀어지는 중' };
 const CW_TEXT: Record<string, string> = { near: '내 앞 횡단보도', after_turn: '우회전 후 횡단보도', far: '건너편 횡단보도', midblock: '도로 위 횡단보도' };
 const FROM_TEXT: Record<string, string> = { ahead: '맞은편', left: '왼쪽 도로', right: '오른쪽 도로', behind: '뒤', mainline: '본선' };
@@ -221,45 +223,55 @@ const VSTATE_TEXT: Record<string, string> = {
 const SEAT_TEXT: Record<string, string> = { driver: '운전석', front: '조수석', rear_left: '뒷좌석 왼쪽', rear_right: '뒷좌석 오른쪽' };
 const KIND_TEXT: Record<string, string> = { car: '승용차', bus: '버스', truck: '트럭', ambulance: '구급차', bike: '자전거' };
 
-export function conditionLines(s: RoadState): string[] {
-  const lines: string[] = [];
+/** Condition lines as segments; the signal-state part carries a tone for colouring. */
+export function conditionParts(s: RoadState): ConditionLine[] {
+  const out: ConditionLine[] = [];
+  const plain = (t: string) => {
+    out.push([seg(t)]);
+  };
   if (s.templateId === 'pre_drive') {
     const c = s.cabin;
-    lines.push(c?.purpose === 'exit' ? '내 차: 도로 오른쪽 가장자리에 정차함 · 문을 열고 내리려 함' : '내 차: 출발 전 · 시동을 걸고 막 출발하려 함');
+    plain(c?.purpose === 'exit' ? '내 차: 도로 오른쪽 가장자리에 정차함 · 문을 열고 내리려 함' : '내 차: 출발 전 · 시동을 걸고 막 출발하려 함');
     for (const o of c?.occupants ?? [])
-      lines.push(`${SEAT_TEXT[o.seat]}: ${o.kind === 'infant' ? `영유아 · 유아보호용 장구 ${o.childSeat ? '장착함' : '없음'}` : '어른'} · 안전띠 ${o.belted ? '맴 ✓' : '안 맴 ✕'}`);
-    for (const v of s.vehicles) lines.push(`${FROM_TEXT[v.from]}의 ${KIND_TEXT[v.kind]}: ${VSTATE_TEXT[v.state]}`);
-    return lines;
+      plain(`${SEAT_TEXT[o.seat]}: ${o.kind === 'infant' ? `영유아 · 유아보호용 장구 ${o.childSeat ? '장착함' : '없음'}` : '어른'} · 안전띠 ${o.belted ? '맴 ✓' : '안 맴 ✕'}`);
+    for (const v of s.vehicles) plain(`${FROM_TEXT[v.from]}의 ${KIND_TEXT[v.kind]}: ${VSTATE_TEXT[v.state]}`);
+    return out;
   }
-  lines.push(`내 차: ${INTENT_TEXT[s.ego.intent]} · ${POS_TEXT[s.ego.position]} · ${s.ego.speedKmh}km/h`);
+  plain(`내 차: ${INTENT_TEXT[s.ego.intent]} · ${POS_TEXT[s.ego.position]} · ${s.ego.speedKmh}km/h`);
   if (s.templateId === 'signal_intersection') {
-    lines.push(`전방 차량 신호: ${SIGNAL_TEXT[s.signals.vehicle]}`);
-    lines.push(`우회전 신호등: ${s.signals.rightTurn === 'none' ? '설치되지 않음' : ARROW_TEXT[s.signals.rightTurn]}`);
-    if (s.signals.leftArrow !== 'none') lines.push(`좌회전 신호: ${ARROW_TEXT[s.signals.leftArrow]}`);
+    out.push([seg('전방 차량 신호: '), seg(SIGNAL_TEXT[s.signals.vehicle]!, vehicleSignalTone(s.signals.vehicle))]);
+    out.push(s.signals.rightTurn === 'none' ? [seg('우회전 신호등: 설치되지 않음')] : [seg('우회전 신호등: '), seg(ARROW_TEXT[s.signals.rightTurn]!, arrowSignalTone(s.signals.rightTurn))]);
+    if (s.signals.leftArrow !== 'none') out.push([seg('좌회전 신호: '), seg(ARROW_TEXT[s.signals.leftArrow]!, arrowSignalTone(s.signals.leftArrow))]);
   } else if (s.templateId === 'unsignal_intersection' || s.templateId === 'roundabout') {
-    lines.push('신호등: 없음 (교통정리가 없는 교차로)');
+    plain('신호등: 없음 (교통정리가 없는 교차로)');
   }
   for (const c of s.crosswalks) {
     const peds = c.pedestrians.length ? c.pedestrians.map((p) => PED_TEXT[p]).join(', ') : '보행자 없음';
-    const sig = c.signal === 'none' ? '보행 신호 없음' : `보행 신호 ${c.signal === 'green' ? '녹색' : c.signal === 'red' ? '적색' : '녹색 점멸'}`;
-    lines.push(`${CW_TEXT[c.location]}: ${sig} · ${peds}`);
+    const head = `${CW_TEXT[c.location]}: `;
+    if (c.signal === 'none') out.push([seg(`${head}보행 신호 없음 · ${peds}`)]);
+    else out.push([seg(`${head}보행 신호 `), seg(PED_SIGNAL_TEXT[c.signal] ?? c.signal, pedSignalTone(c.signal)), seg(` · ${peds}`)]);
   }
   for (const v of s.vehicles) {
     const lead = v.state === 'close_ahead' || v.state === 'far_ahead';
-    lines.push(`${lead ? '같은 차로 앞차' : `${FROM_TEXT[v.from]}의 ${KIND_TEXT[v.kind]}`}: ${VSTATE_TEXT[v.state]}${v.sirenOn ? ' · 경광등·사이렌 작동' : ''}`);
+    plain(`${lead ? '같은 차로 앞차' : `${FROM_TEXT[v.from]}의 ${KIND_TEXT[v.kind]}`}: ${VSTATE_TEXT[v.state]}${v.sirenOn ? ' · 경광등·사이렌 작동' : ''}`);
   }
   for (const g of s.signs) {
-    if (g.kind === 'school_zone') lines.push('표지: 어린이 보호구역');
-    if (g.kind === 'speed_limit') lines.push(`표지: 제한속도 ${g.value}km/h`);
-    if (g.kind === 'stop') lines.push('표지: 일시정지');
-    if (g.kind === 'roundabout') lines.push('표지: 회전교차로');
+    if (g.kind === 'school_zone') plain('표지: 어린이 보호구역');
+    if (g.kind === 'speed_limit') plain(`표지: 제한속도 ${g.value}km/h`);
+    if (g.kind === 'stop') plain('표지: 일시정지');
+    if (g.kind === 'roundabout') plain('표지: 회전교차로');
   }
-  if (s.laneMarking === 'solid_white') lines.push('차선: 백색 실선 (진로변경 제한선)');
-  if (s.laneMarking === 'dashed') lines.push('차선: 백색 점선');
-  if (s.officer?.present) lines.push(`경찰공무원 수신호: ${s.officer.gesture === 'stop' ? '정지 지시' : '진행 지시'}`);
-  if (s.templateId === 'signal_intersection' && !s.exitClear) lines.push('교차로 건너편: 정체로 빈 공간 없음');
-  if (s.zone === 'school' && !s.signs.some((g) => g.kind === 'school_zone')) lines.push('구역: 어린이 보호구역');
-  if (s.conditions.weather === 'rain') lines.push('날씨: 비 (노면이 젖어 있음)');
-  if (s.conditions.time === 'night') lines.push('시간: 야간');
-  return lines;
+  if (s.laneMarking === 'solid_white') plain('차선: 백색 실선 (진로변경 제한선)');
+  if (s.laneMarking === 'dashed') plain('차선: 백색 점선');
+  if (s.officer?.present) plain(`경찰공무원 수신호: ${s.officer.gesture === 'stop' ? '정지 지시' : '진행 지시'}`);
+  if (s.templateId === 'signal_intersection' && !s.exitClear) plain('교차로 건너편: 정체로 빈 공간 없음');
+  if (s.zone === 'school' && !s.signs.some((g) => g.kind === 'school_zone')) plain('구역: 어린이 보호구역');
+  if (s.conditions.weather === 'rain') plain('날씨: 비 (노면이 젖어 있음)');
+  if (s.conditions.time === 'night') plain('시간: 야간');
+  return out;
+}
+
+/** Plain-text condition lines (aria labels, admin, tests). */
+export function conditionLines(s: RoadState): string[] {
+  return conditionParts(s).map(lineText);
 }

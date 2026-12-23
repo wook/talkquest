@@ -10,6 +10,8 @@
  *   Feedback       - result, reason, sources, retry guidance (server response)
  */
 
+import type { ConditionLine } from './signalTone.ts';
+
 export type LicenseType = 'KR_CLASS_1_ORDINARY' | 'KR_CLASS_2_ORDINARY';
 
 export type TemplateId =
@@ -314,6 +316,8 @@ export interface PublicScenario {
   questions: PublicQuestion[];
   label: string;
   conditionLines: string[];
+  /** same lines as segments; the signal-state part carries a tone */
+  conditionParts: ConditionLine[];
 }
 
 export type MasteryState = 'new' | 'practicing' | 'checking' | 'familiar' | 'recheck';

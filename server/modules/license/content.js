@@ -3,7 +3,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { validatePack, toPublicScenario } from '../../../shared/license/validate.ts';
-import { conditionLines } from '../../../shared/license/rules.ts';
+import { conditionParts } from '../../../shared/license/rules.ts';
 import { isUsable, validateBank, OFFICIAL_BANK_LABEL, extraConceptTags } from '../../../shared/license/bank.ts';
 
 const ROOT = new URL('../../../content/license/', import.meta.url).pathname;
@@ -22,7 +22,7 @@ export function loadContent({ root = ROOT, basePath = '/games/license/', pack: g
   if (v.errors.length) throw new Error(`content pack invalid: ${v.errors.slice(0, 5).join('; ')}`);
   const scenarios = pack.scenarios.filter((s) => s.status === 'published');
   const scenarioById = new Map(scenarios.map((s) => [s.id, s]));
-  const publicScenario = new Map(scenarios.map((s) => [s.id, toPublicScenario(s, conditionLines(s.roadState))]));
+  const publicScenario = new Map(scenarios.map((s) => [s.id, toPublicScenario(s, conditionParts(s.roadState))]));
 
   const banks = [];
   const bankDir = join(root, 'bank');

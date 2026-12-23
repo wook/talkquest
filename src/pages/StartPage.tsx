@@ -3,6 +3,8 @@ import { Link } from 'react-router';
 import { ApiError, api, ensureGuest, type DiagnosisQuestion, type DiagnosisResult } from '../api.ts';
 import type { LicenseType } from '../../shared/license/types.ts';
 import { Choices } from '../components/Choices.tsx';
+import { ConditionText, SignalText } from '../components/SignalText.tsx';
+import { signalSegments } from '../../shared/license/signalTone.ts';
 
 const LICENSE_LABEL: Record<LicenseType, string> = { KR_CLASS_1_ORDINARY: '1종 보통', KR_CLASS_2_ORDINARY: '2종 보통' };
 const ZONE_TITLE: Record<string, string> = { start: '출발과 진단', prep: '운전 준비 마을', signal: '신호 거리', intersection: '교차로 마을', local: '생활 도로', hazard: '위험 예측 코스' };
@@ -127,8 +129,10 @@ export function StartPage() {
           </p>
           {q.conditionLines.length > 0 && (
             <ul className="bank-conditions small">
-              {q.conditionLines.map((l) => (
-                <li key={l}>{l}</li>
+              {(q.conditionParts ?? q.conditionLines.map(signalSegments)).map((l, i) => (
+                <li key={i}>
+                  <ConditionText line={l} />
+                </li>
               ))}
             </ul>
           )}
@@ -201,7 +205,7 @@ function DiagnosisSummary({ result, questions }: { result: DiagnosisResult; ques
                 <br />
                 <span className="muted">정답: {q?.choices.find((c) => c.id === it.correctChoiceId)?.text}</span>
                 <br />
-                {it.explanation}
+                <SignalText text={it.explanation} />
               </li>
             );
           })}

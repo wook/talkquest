@@ -167,3 +167,14 @@ main { padding-top: 10px; }
 .transfer-code strong { font-family: ui-monospace, Menlo, monospace; font-size: 1.4rem; letter-spacing: 0.08em; }
 .video-note { background: #fffde7; border: 1px solid #ffe082; border-radius: 12px; padding: 8px 10px; }
 summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+
+/* 신호 상태 칩: 색 + 글자(색만으로 구분하지 않음). 글자색은 배경 대비 WCAG AA 이상 */
+.sig { display: inline; padding: 0 6px; margin: 0 1px; border: 1px solid; border-radius: 999px; font-weight: 700; white-space: nowrap; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.sig-dot { font-size: 0.95em; margin-right: 2px; }
+.sig-red { color: #b42318; background: #fef3f2; border-color: #d92d20; }
+.sig-red .sig-dot { color: #d92d20; }
+.sig-yellow { color: #7a2e0e; background: #fef7c3; border-color: #b54708; }
+.sig-yellow .sig-dot { color: #fdb022; -webkit-text-stroke: 0.6px #b54708; }
+.sig-green { color: #067647; background: #ecfdf3; border-color: #079455; }
+.sig-green .sig-dot { color: #12b76a; -webkit-text-stroke: 0.4px #067647; }
+@media (forced-colors: active) { .sig { border-color: CanvasText; } .sig-dot { color: CanvasText; } }

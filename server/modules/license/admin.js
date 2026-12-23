@@ -3,7 +3,7 @@
 import express from 'express';
 import { createHash, randomUUID, timingSafeEqual } from 'node:crypto';
 import { validatePack, toPublicScenario } from '../../../shared/license/validate.ts';
-import { evaluateRules, conditionLines } from '../../../shared/license/rules.ts';
+import { evaluateRules, conditionParts } from '../../../shared/license/rules.ts';
 import { loadContent } from './content.js';
 import { HttpError } from './service.js';
 
@@ -84,16 +84,16 @@ export function createAdmin({ repo, content, now = () => Date.now() }) {
     if (d.kind === 'card') return { draft: d, card: d.payload };
     const s = d.payload;
     let engine = null;
-    let lines = [];
+    let parts = [];
     let pub = null;
     try {
       engine = evaluateRules(s.roadState);
-      lines = conditionLines(s.roadState);
-      pub = toPublicScenario(s, lines);
+      parts = conditionParts(s.roadState);
+      pub = toPublicScenario(s, parts);
     } catch {
       /* broken roadState: checks already report it */
     }
-    return { draft: d, scenario: pub, answers: s.answers, engine, conditionLines: lines };
+    return { draft: d, scenario: pub, answers: s.answers, engine, conditionLines: pub?.conditionLines ?? [], conditionParts: parts };
   }
 
   async function markPreviewed(id) {

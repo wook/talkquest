@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { ApiError, api, ensureGuest, flushQueue, newEventId, submitAttempt, type AttemptResponse, type NextResponse } from '../api.ts';
 import { Choices } from '../components/Choices.tsx';
+import { ConditionText, SignalText } from '../components/SignalText.tsx';
+import { signalSegments } from '../../shared/license/signalTone.ts';
 import { VideoPendingNote } from '../components/VideoPendingNote.tsx';
 import type { BankSummary } from '../api.ts';
 import { RoadView, type RoadViewHandle } from '../game/RoadView.tsx';
@@ -209,8 +211,10 @@ export function PlayPage({ mode }: { mode: 'zone' | 'bank' | 'review' }) {
           <details className="conditions" open>
             <summary>지금 보이는 조건</summary>
             <ul data-testid="conditions">
-              {item.scenario.conditionLines.map((l) => (
-                <li key={l}>{l}</li>
+              {(item.scenario.conditionParts ?? item.scenario.conditionLines.map(signalSegments)).map((l, i) => (
+                <li key={i}>
+                  <ConditionText line={l} />
+                </li>
               ))}
             </ul>
           </details>
@@ -227,7 +231,9 @@ export function PlayPage({ mode }: { mode: 'zone' | 'bank' | 'review' }) {
           {item.item.conditions.length > 0 && (
             <ul className="bank-conditions">
               {item.item.conditions.map((c) => (
-                <li key={c}>{c}</li>
+                <li key={c}>
+                  <SignalText text={c} />
+                </li>
               ))}
             </ul>
           )}
@@ -298,10 +304,12 @@ export function PlayPage({ mode }: { mode: 'zone' | 'bank' | 'review' }) {
                     {qq && <Choices name={qq.prompt} choices={qq.choices} required={qq.requiredSelectionCount} selected={r.selected} onChange={() => {}} disabled correctIds={r.correctChoiceIds} />}
                     {r.missed.map((m) => (
                       <p key={m} className="missed">
-                        ↳ {m}
+                        ↳ <SignalText text={m} />
                       </p>
                     ))}
-                    <p className="explain">{r.explanation}</p>
+                    <p className="explain">
+                      <SignalText text={r.explanation} />
+                    </p>
                   </div>
                 );
               })}
@@ -322,7 +330,9 @@ export function PlayPage({ mode }: { mode: 'zone' | 'bank' | 'review' }) {
                 <Choices name="결과" choices={item.item.choices} required={item.item.requiredSelectionCount} selected={feedback.result.selected} onChange={() => {}} disabled correctIds={feedback.result.correctChoiceIds} />
               )}
               <p className="small muted">{feedback.result.explanationLabel}</p>
-              <p className="explain">{feedback.result.explanation}</p>
+              <p className="explain">
+                <SignalText text={feedback.result.explanation} />
+              </p>
             </>
           )}
           <button type="button" className="link" onClick={() => setShowSources(!showSources)} aria-expanded={showSources}>
